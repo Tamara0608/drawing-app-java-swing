@@ -1,4 +1,4 @@
-package Geometry;
+/*package Geometry;
 
 import java.awt.Color;
 import java.awt.Graphics;
@@ -7,60 +7,57 @@ import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import controller.DrawingController;
+import model.DrawingModel;
+
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class PnlDrawing extends JPanel {
 
 	private static final long serialVersionUID = 1L;
-	private String currentTool = null;
-	private ArrayList<Shape> shapes = new ArrayList<Shape>();
-	private Color innerColor;
-	private Color outerColor;
-	private Point startPoint;
-	private int rectangleWidth;
-	private int rectangleHeight;
-	private int circleRadius;
-	private int donutOuterRadius;
-	private int donutInnerRadius;
-	private Shape selectedShape;
+	//private String currentTool = null;
+	//private Color innerColor;
+	//private Color outerColor;
+	//private Point startPoint;
+	//private int rectangleWidth;
+	//private int rectangleHeight;
+	//private int circleRadius;
+	//private int donutOuterRadius;
+	//private int donutInnerRadius;
+	private DrawingModel model;
+	private DrawingController controller;
 
-	public PnlDrawing() {
-		addMouseListener(new MouseAdapter() {
-			@Override
-			public void mouseClicked(MouseEvent e) {
-				if (currentTool == null) {
-					JOptionPane.showMessageDialog(null, "Please select tool.", "Warning", JOptionPane.WARNING_MESSAGE);
-					return;
-				}
-				if (currentTool.equals("Select")) {
-					selectShape(e.getX(), e.getY());
-				} else {
-					addShape(e.getX(), e.getY());
-				}
-				repaint();
-			}
-		});
-		setBackground(Color.WHITE);
-		setLayout(null);
-	}
 
-	private void addShape(int x, int y) {
+
+	public PnlDrawing(DrawingModel model, DrawingController controller) {
+	    this.model = model;
+	    this.controller = controller;
+
+	    addMouseListener(new MouseAdapter() {
+	        @Override
+	        public void mouseClicked(MouseEvent e) {
+	            controller.handleMouseClick(e);
+	        }
+	    });
+	} }
+
+	/*private void addShape(int x, int y) {
 		switch (currentTool) {
 		case "Point":
-			shapes.add(new Point(x, y, outerColor));
+			model.getShapes().add(new Point(x, y, outerColor));
 			break;
 		case "Line":
 			if (startPoint == null) {
 				startPoint = new Point(x, y);
 			} else {
-				shapes.add(new Line(startPoint, new Point(x, y), outerColor));
+				model.getShapes().add(new Line(startPoint, new Point(x, y), outerColor));
 				startPoint = null;
 			}
 			break;
 		case "Rectangle":
 			if (rectangleWidth > 0 && rectangleHeight > 0) {
-				shapes.add(new Rectangle(new Point(x, y), rectangleWidth, rectangleHeight, outerColor, innerColor));
+				model.getShapes().add(new Rectangle(new Point(x, y), rectangleWidth, rectangleHeight, outerColor, innerColor));
 			} else {
 				JOptionPane.showMessageDialog(this, "Rectangle width and height must be greater than 0.", "Warning",
 						JOptionPane.WARNING_MESSAGE);
@@ -68,7 +65,7 @@ public class PnlDrawing extends JPanel {
 			break;
 		case "Circle":
 			if (circleRadius > 0) {
-				shapes.add(new Circle(new Point(x, y), circleRadius, outerColor, innerColor));
+				model.getShapes().add(new Circle(new Point(x, y), circleRadius, outerColor, innerColor));
 			} else {
 				JOptionPane.showMessageDialog(this, "Circle radius must be greater than 0.", "Warning",
 						JOptionPane.WARNING_MESSAGE);
@@ -76,7 +73,7 @@ public class PnlDrawing extends JPanel {
 			break;
 		case "Donut":
 			if (donutInnerRadius > 0 && donutOuterRadius > donutInnerRadius) {
-				shapes.add(new Donut(new Point(x, y), donutOuterRadius, donutInnerRadius, outerColor, innerColor));
+				model.getShapes().add(new Donut(new Point(x, y), donutOuterRadius, donutInnerRadius, outerColor, innerColor));
 			} else {
 				JOptionPane.showMessageDialog(this,
 						"Donut inner radius must be greater than 0 and outer radius must be greater than inner radius.",
@@ -90,50 +87,50 @@ public class PnlDrawing extends JPanel {
 
 	private void selectShape(int x, int y) {
 		Shape shapeToSelect = null;
-		for (int i = shapes.size() - 1; i >= 0; i--) {
-			Shape shape = shapes.get(i);
+		for (int i = model.getShapes().size() - 1; i >= 0; i--) {
+			Shape shape = model.getShapes().get(i);
 			if (shape.contains(x, y)) {
 				shapeToSelect = shape;
 				break;
 			}
 		}
 		if (shapeToSelect != null) {
-			if (selectedShape == shapeToSelect) {
+			if (model.getSelectedShape() == shapeToSelect) {
 				shapeToSelect.setSelected(false);
-				selectedShape = null;
+				model.setSelectedShape(null);
 			} else {
-				if (selectedShape != null) {
-					selectedShape.setSelected(false);
+				if (model.getSelectedShape() != null) {
+					model.getSelectedShape().setSelected(false);
 				}
 				shapeToSelect.setSelected(true);
-				selectedShape = shapeToSelect;
+				model.setSelectedShape(shapeToSelect);
 			}
 		} else {
-			if (selectedShape != null) {
-				selectedShape.setSelected(false);
-				selectedShape = null;
+			if (model.getSelectedShape() != null) {
+				model.getSelectedShape().setSelected(false);
+				model.setSelectedShape(null);
 			}
 		}
 	}
 	public void deleteSelectedShape() {
-		if (selectedShape != null) {
+		if (model.getSelectedShape() != null) {
 			int response = JOptionPane.showConfirmDialog(this, "Are you sure you want to delete the selected shape?",
 					"Confirm Deletion", JOptionPane.YES_NO_OPTION);
 			if (response == JOptionPane.YES_OPTION) {
-				shapes.remove(selectedShape);
-				selectedShape = null;
+				model.getShapes().remove(model.getSelectedShape());
+				model.setSelectedShape(null);
 				repaint();
 			}
 		} else {
 			JOptionPane.showMessageDialog(this, "No shape selected for deletion.", "Warning",
 					JOptionPane.WARNING_MESSAGE);
 		}
-	}
+	} */
 
-	public void modifySelectedShape() {
-		if (selectedShape != null) {
-			if (selectedShape instanceof Donut) {
-				Donut donut = (Donut) selectedShape;
+	/*public void modifySelectedShape() {
+		if (model.getSelectedShape() != null) {
+			if (model.getSelectedShape() instanceof Donut) {
+				Donut donut = (Donut) model.getSelectedShape();
 				DlgDonutDraw dlgDonut = new DlgDonutDraw();
 				dlgDonut.getTxtX().setEnabled(true);
 				dlgDonut.getTxtX().setText(String.valueOf(donut.getCenter().getX()));
@@ -161,12 +158,12 @@ public class PnlDrawing extends JPanel {
 						return;
 					}
 
-					selectedShape.setSelected(false);
-					selectedShape = null;
+					model.getSelectedShape().setSelected(false);
+					model.setSelectedShape(null);
 					repaint();
 				}
-			} else if (selectedShape instanceof Circle) {
-				Circle circle = (Circle) selectedShape;
+			} else if (model.getSelectedShape() instanceof Circle) {
+				Circle circle = (Circle) model.getSelectedShape();
 				DlgCircle dlgCircle = new DlgCircle();
 				dlgCircle.getTxtX().setEnabled(true);
 				dlgCircle.getTxtX().setText(String.valueOf(circle.getCenter().getX()));
@@ -191,12 +188,12 @@ public class PnlDrawing extends JPanel {
 								JOptionPane.ERROR_MESSAGE);
 						return;
 					}
-					selectedShape.setSelected(false);
-					selectedShape = null;
+					model.getSelectedShape().setSelected(false);
+					model.setSelectedShape(null);
 					repaint();
 				}
-			} else if (selectedShape instanceof Point) {
-				Point point = (Point) selectedShape;
+			} else if (model.getSelectedShape() instanceof Point) {
+				Point point = (Point) model.getSelectedShape();
 				DLGPoint dlgPoint = new DLGPoint();
 				dlgPoint.getTxtX().setEnabled(true);
 				dlgPoint.getTxtX().setText(String.valueOf(point.getX()));
@@ -211,16 +208,17 @@ public class PnlDrawing extends JPanel {
 						point.setX(newX);
 						point.setY(newY);
 						point.setColor(dlgPoint.getBtnOuterColor().getBackground());
-						selectedShape.setSelected(false);
-						selectedShape = null;
+						model.getSelectedShape().setSelected(false);
+						model.setSelectedShape(null);
+
 						repaint();
 					} catch (NumberFormatException e) {
 						JOptionPane.showMessageDialog(this, "Coordinates must be valid integers.", "Error",
 								JOptionPane.ERROR_MESSAGE);
 					}
 				}
-			} else if (selectedShape instanceof Line) {
-				Line line = (Line) selectedShape;
+			} else if (model.getSelectedShape() instanceof Line) {
+				Line line = (Line) model.getSelectedShape();
 				DlgLine dlgLine = new DlgLine();
 				dlgLine.getTxtX1().setEnabled(true);
 				dlgLine.getTxtX1().setText(String.valueOf(line.getStartPoint().getX()));
@@ -247,12 +245,13 @@ public class PnlDrawing extends JPanel {
 						JOptionPane.showMessageDialog(this, "Coordinates must be valid integers.", "Error",
 								JOptionPane.ERROR_MESSAGE);
 					}
-					selectedShape.setSelected(false);
-					selectedShape = null;
+					model.getSelectedShape().setSelected(false);
+					model.setSelectedShape(null);
+
 					repaint();
 				}
-			} else if (selectedShape instanceof Rectangle) {
-				Rectangle rectangle = (Rectangle) selectedShape;
+			} else if (model.getSelectedShape() instanceof Rectangle) {
+				Rectangle rectangle = (Rectangle) model.getSelectedShape();
 				DlgRectangle dlgRectangle = new DlgRectangle();
 				dlgRectangle.getTxtX().setEnabled(true);
 				dlgRectangle.getTxtX().setText(String.valueOf(rectangle.getPoint().getX()));
@@ -272,8 +271,9 @@ public class PnlDrawing extends JPanel {
 					rectangle.setWidth(Integer.parseInt(dlgRectangle.getTxtWidth().getText()));
 					rectangle.setColor(dlgRectangle.getBtnOuterColor().getBackground());
 					rectangle.setInnerColor(dlgRectangle.getBtnInnerColor().getBackground());
-					selectedShape.setSelected(false);
-					selectedShape = null;
+					model.getSelectedShape().setSelected(false);
+					model.setSelectedShape(null);
+
 					repaint();
 				}
 			}
@@ -295,12 +295,6 @@ public class PnlDrawing extends JPanel {
 		this.outerColor = outerColor;
 	}
 
-	public void paint(Graphics g) {
-		super.paint(g);
-		for (int i = 0; i < shapes.size(); i++) {
-			shapes.get(i).draw(g);
-		}
-	}
 
 	public void setRectangleDimensions(int width, int height) {
 		this.rectangleWidth = width;
@@ -315,4 +309,4 @@ public class PnlDrawing extends JPanel {
 		this.donutOuterRadius = outerRadius;
 		this.donutInnerRadius = innerRadius;
 	}
-}
+}*/

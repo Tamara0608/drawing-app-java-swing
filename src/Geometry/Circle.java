@@ -98,12 +98,10 @@ public class Circle extends Shape {
 		return radius;
 	}
 
-	public void setRadius(int radius) throws Exception{
-		if(radius<=0) {
-			throw new Exception("Radius ne moze biti manji od 0");
-		}
-		this.radius = radius;
+	public void setRadius(int radius) {
+	    this.radius = radius;
 	}
+
 
 	public String toString() {
 		return "Ceter point: " + this.center + ", Radius: " + this.radius;

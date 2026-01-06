@@ -50,13 +50,14 @@ public class Point extends Shape {
 	}
 
 	public void draw(Graphics g) {
-		g.drawLine(x, y - 2, x, y + 2);
-		g.drawLine(x - 2, y, x + 2, y);
+		
+		g.setColor(getColor());  
+		g.drawLine(x, y - 4, x, y + 4);
+		g.drawLine(x - 4, y, x + 4, y);
 		
 		if (selected) {
-			g.setColor(Color.blue);
-			g.drawRect(x-2, y-2, 4, 4);
-			g.setColor(Color.black);
+			g.drawRect(x-12, y-12, 24, 24);
+			
 		}
 	}
 

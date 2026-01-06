@@ -118,12 +118,17 @@ public class DLGPoint extends JDialog {
 				panel.add(lblOuterColor, gbc_lblOuterColor);
 			}
 			{
-				btnOuterColor = new JButton("");
-				btnOuterColor.addActionListener(new ActionListener() {
-					public void actionPerformed(ActionEvent e) {
-						btnOuterColor.setBackground(JColorChooser.showDialog(null, "Choose Outer Color", Color.BLACK));
-					}
+				btnOuterColor = new JButton();
+				btnOuterColor.setOpaque(true);
+				btnOuterColor.setContentAreaFilled(true);
+
+				btnOuterColor.addActionListener(e -> {Color chosen = JColorChooser.showDialog( this,"Choose Outer Color",
+				        btnOuterColor.getBackground());
+				    if (chosen != null) {
+				        btnOuterColor.setBackground(chosen);
+				    }
 				});
+
 				btnOuterColor.setForeground(Color.BLACK);
 				btnOuterColor.setBackground(Color.BLACK);
 				GridBagConstraints gbc_btnOuterColor = new GridBagConstraints();

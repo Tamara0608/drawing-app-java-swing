@@ -64,7 +64,7 @@ public class Donut extends Circle {
 	public void fill(Graphics g) {
 		g.setColor(color);
 		super.fill(g);
-		g.setColor(color.WHITE);
+		g.setColor(Color.WHITE);
 		g.fillOval(getCenter().getX() - this.innerRadius, getCenter().getY() - this.innerRadius, this.innerRadius * 2,
 				this.innerRadius * 2);
 	}
