@@ -62,7 +62,7 @@ public class DrawingFrame extends JFrame {
         contentPane.setLayout(new BorderLayout(0, 0));
 
         initGUI();
-        setColorControlsVisible(false);
+        setColorControlsVisible(true);
     }
 
     private void initGUI() {
@@ -166,6 +166,9 @@ public class DrawingFrame extends JFrame {
     public JToggleButton getTglbtnCircle() { return tglbtnCircle; }
     public JToggleButton getTglbtnDonut() { return tglbtnDonut; }
     public JToggleButton getTglbtnSelect() { return tglbtnSelect; }
+    public JButton getBtnInnerColor() { return btnInnerColor; }
+    public JButton getBtnOuterColor() { return btnOuterColor; }
+
 
     public JButton getBtnModify() { return btnModify; }
     public JButton getBtnDelete() { return btnDelete; }

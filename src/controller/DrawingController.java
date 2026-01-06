@@ -21,9 +21,11 @@ public class DrawingController {
 
     private static final Color DEFAULT_POINT_COLOR = Color.BLACK;
     private static final Color DEFAULT_LINE_COLOR  = Color.BLACK;
-
     private static final Color DEFAULT_FILL_OUTER  = Color.BLACK;
     private static final Color DEFAULT_FILL_INNER  = Color.WHITE;
+    
+    private Color globalOuterColor = DEFAULT_FILL_OUTER;
+    private Color globalInnerColor = DEFAULT_FILL_INNER;
 
     private Color pointColor     = DEFAULT_POINT_COLOR;
     private Color lineColor      = DEFAULT_LINE_COLOR;
@@ -62,8 +64,11 @@ public class DrawingController {
     }
 
     private void initDefaultUIState() {
-        frame.setColorControlsVisible(false);
+        frame.setColorControlsVisible(true);
         setTool(null);
+        
+        frame.getBtnOuterColor().setBackground(globalOuterColor);
+        frame.getBtnInnerColor().setBackground(globalInnerColor);
     }
 
     private void initMouseForwarding() {
@@ -82,24 +87,21 @@ public class DrawingController {
             if (!frame.getTglbtnPoint().isSelected()) return;
             setTool("Point");
             startPoint = null;
-            pointColor = DEFAULT_POINT_COLOR;
+            pointColor = globalOuterColor;
         });
 
         frame.getTglbtnLine().addActionListener(e -> {
             if (!frame.getTglbtnLine().isSelected()) return;
             setTool("Line");
             startPoint = null;
-            lineColor = DEFAULT_LINE_COLOR;
+            lineColor = globalOuterColor;
         });
 
         frame.getTglbtnRectangle().addActionListener(e -> {
             if (!frame.getTglbtnRectangle().isSelected()) return;
 
-            fillInnerColor = DEFAULT_FILL_INNER;
-            fillOuterColor = DEFAULT_FILL_OUTER;
-
             DrawingFrame.RectangleData data =
-                    frame.openRectangleDialog(fillOuterColor, fillInnerColor);
+                    frame.openRectangleDialog(globalOuterColor, globalInnerColor);
 
             if (data == null) {
                 frame.getTglbtnRectangle().setSelected(false);
@@ -108,6 +110,7 @@ public class DrawingController {
 
             rectangleWidth  = data.width;
             rectangleHeight = data.height;
+            
             fillOuterColor  = data.outer;
             fillInnerColor  = data.inner;
 
@@ -118,11 +121,8 @@ public class DrawingController {
         frame.getTglbtnCircle().addActionListener(e -> {
             if (!frame.getTglbtnCircle().isSelected()) return;
 
-            fillInnerColor = DEFAULT_FILL_INNER;
-            fillOuterColor = DEFAULT_FILL_OUTER;
-
             DrawingFrame.CircleData data =
-                    frame.openCircleDialog(fillOuterColor, fillInnerColor);
+                    frame.openCircleDialog(globalOuterColor, globalInnerColor);
 
             if (data == null) {
                 frame.getTglbtnCircle().setSelected(false);
@@ -140,11 +140,8 @@ public class DrawingController {
         frame.getTglbtnDonut().addActionListener(e -> {
             if (!frame.getTglbtnDonut().isSelected()) return;
 
-            fillInnerColor = DEFAULT_FILL_INNER;
-            fillOuterColor = DEFAULT_FILL_OUTER;
-
             DrawingFrame.DonutData data =
-                    frame.openDonutDialog(fillOuterColor, fillInnerColor);
+                    frame.openDonutDialog(globalOuterColor, globalInnerColor);
 
             if (data == null) {
                 frame.getTglbtnDonut().setSelected(false);
@@ -168,6 +165,31 @@ public class DrawingController {
 
         frame.getBtnModify().addActionListener(e -> modifySelectedShape());
         frame.getBtnDelete().addActionListener(e -> deleteSelectedShape());
+        
+        frame.getBtnOuterColor().addActionListener(e -> {
+            Color chosen = javax.swing.JColorChooser.showDialog(
+                    frame,
+                    "Choose outer color",
+                    globalOuterColor
+            );
+            if (chosen != null) {
+            	 globalOuterColor = chosen;
+                 frame.getBtnOuterColor().setBackground(chosen);
+            }
+        });
+
+        frame.getBtnInnerColor().addActionListener(e -> {
+            Color chosen = javax.swing.JColorChooser.showDialog(
+                    frame,
+                    "Choose inner color",
+                    globalInnerColor
+            );
+            if (chosen != null) {
+            	globalInnerColor = chosen;
+                frame.getBtnInnerColor().setBackground(chosen);
+            }
+        });
+
     }
 
     public void handleMouseClick(MouseEvent e) {
@@ -190,18 +212,16 @@ public class DrawingController {
 
     private void addShape(int x, int y) {
 
-        String tool = frame.getCurrentTool();
-
-        switch (tool) {
+        switch (frame.getCurrentTool()) {
             case "Point":
-                model.add(new Point(x, y, pointColor));
+                model.add(new Point(x, y, globalOuterColor));
                 break;
 
             case "Line":
                 if (startPoint == null) {
                     startPoint = new Point(x, y);
                 } else {
-                    model.add(new Line(startPoint, new Point(x, y), lineColor));
+                    model.add(new Line(startPoint, new Point(x, y), globalOuterColor));
                     startPoint = null;
                 }
                 break;
@@ -356,5 +376,6 @@ public class DrawingController {
             clearSelection();
             refresh();
         }
+        
     }
 }
