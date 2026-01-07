@@ -1,6 +1,11 @@
 package Geometry;
 
 import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Shape;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
+
 import java.awt.Graphics;
 
 public class Donut extends Circle {
@@ -61,17 +66,38 @@ public class Donut extends Circle {
 	public boolean contains(Point p) {
 		return this.contains(p.getX(), p.getY());
 	}
+	
+	@Override
 	public void fill(Graphics g) {
-		g.setColor(color);
-		super.fill(g);
-		g.setColor(Color.WHITE);
-		g.fillOval(getCenter().getX() - this.innerRadius, getCenter().getY() - this.innerRadius, this.innerRadius * 2,
-				this.innerRadius * 2);
+	    Graphics2D g2d = (Graphics2D) g;
+
+	    Shape outer = new Ellipse2D.Double(
+	        getCenter().getX() - getRadius(),
+	        getCenter().getY() - getRadius(),
+	        getRadius() * 2,
+	        getRadius() * 2
+	    );
+
+	    Shape inner = new Ellipse2D.Double(
+	        getCenter().getX() - innerRadius,
+	        getCenter().getY() - innerRadius,
+	        innerRadius * 2,
+	        innerRadius * 2
+	    );
+
+	    Area ring = new Area(outer);
+	    ring.subtract(new Area(inner));   
+
+	    g2d.setColor(getInnerColor());    
+	    g2d.fill(ring);
 	}
+
 	@Override
 	public void draw(Graphics g) {
+		
+		fill(g); 
+		
 		g.setColor(color);
-		super.draw(g);
 		g.drawOval(getCenter().getX()-innerRadius,
 				getCenter().getY()-innerRadius,
 				2*innerRadius, 2*innerRadius);
@@ -85,7 +111,7 @@ public class Donut extends Circle {
 			g.drawRect(getCenter().getX() - 2, getCenter().getY() + innerRadius - 2, 4, 4);
 			g.setColor(Color.black);
 		}
-		fill(g);
+		
 	}
 
 	public int getInnerRadius() {
