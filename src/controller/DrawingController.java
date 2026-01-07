@@ -255,21 +255,34 @@ public class DrawingController {
                 break;
             }
         }
-
+        
         if (shapeToSelect == null) {
-            clearSelection();
+            for (int i = 0; i < model.size(); i++) {
+                model.get(i).setSelected(false);
+            }
+            model.setSelectedShape(null);
+            return;
+        }
+
+        boolean shouldBeSelected = !shapeToSelect.isSelected();
+        shapeToSelect.setSelected(shouldBeSelected);
+
+        if (shouldBeSelected) {
+            model.setSelectedShape(shapeToSelect);
             return;
         }
 
         if (model.getSelectedShape() == shapeToSelect) {
-            shapeToSelect.setSelected(false);
-            model.setSelectedShape(null);
-        } else {
-            if (model.getSelectedShape() != null) {
-                model.getSelectedShape().setSelected(false);
+            Shape newActive = null;
+
+            for (int i = model.size() - 1; i >= 0; i--) {
+                if (model.get(i).isSelected()) {
+                    newActive = model.get(i);
+                    break;
+                }
             }
-            shapeToSelect.setSelected(true);
-            model.setSelectedShape(shapeToSelect);
+
+            model.setSelectedShape(newActive);
         }
     }
 
