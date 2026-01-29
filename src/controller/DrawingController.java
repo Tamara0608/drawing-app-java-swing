@@ -1,6 +1,8 @@
 package controller;
 
 import java.awt.Color;
+import java.util.Stack;
+import command.Command;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -23,7 +25,9 @@ public class DrawingController {
 
     private final DrawingModel model;
     private final DrawingFrame frame;
-
+    private Stack<Command> undoStack = new Stack<>();
+    private Stack<Command> redoStack = new Stack<>();
+    
     private static final Color DEFAULT_POINT_COLOR = Color.BLACK;
     private static final Color DEFAULT_LINE_COLOR  = Color.BLACK;
     private static final Color DEFAULT_FILL_OUTER  = Color.BLACK;
@@ -194,6 +198,9 @@ public class DrawingController {
                 frame.getBtnInnerColor().setBackground(chosen);
             }
         });
+ 
+        frame.getBtnUndo().addActionListener(e -> undo());
+        frame.getBtnRedo().addActionListener(e -> redo());
 
     }
 
@@ -254,7 +261,7 @@ public class DrawingController {
         
         if (shapeToAdd != null) {
             command.AddShapeCmd cmd = new command.AddShapeCmd(model, shapeToAdd);
-            cmd.execute();
+            executeCommand(cmd);
         }
     }
 
@@ -310,7 +317,7 @@ public class DrawingController {
 
         if (frame.confirm("Are you sure?")) {
             command.RemoveShapeCmd cmd = new command.RemoveShapeCmd(model, selected);
-            cmd.execute();
+            executeCommand(cmd);
             clearSelection();
             refresh();
         }
@@ -331,7 +338,7 @@ public class DrawingController {
             if (data != null) {
                 Donut newState = new Donut(new Point(data.x, data.y), data.outerRadius, data.innerRadius, data.outer, data.inner);
                 UpdateDonutCmd cmd = new UpdateDonutCmd(oldDonut, newState);
-                cmd.execute();
+                executeCommand(cmd);
             }
         } 
         // CIRCLE 
@@ -341,7 +348,7 @@ public class DrawingController {
             if (data != null) {
                 Circle newState = new Circle(new Point(data.x, data.y), data.radius, data.outer, data.inner);
                 UpdateCircleCmd cmd = new UpdateCircleCmd(oldCircle, newState);
-                cmd.execute();
+                executeCommand(cmd);
             }
         } 
         // POINT
@@ -351,7 +358,7 @@ public class DrawingController {
             if (data != null) {
                 Point newState = new Point(data.x, data.y, data.outer);
                 UpdatePointCmd cmd = new UpdatePointCmd(oldPoint, newState);
-                cmd.execute();
+                executeCommand(cmd);
             }
         } 
         // LINE
@@ -361,7 +368,7 @@ public class DrawingController {
             if (data != null) {
                 Line newState = new Line(new Point(data.x1, data.y1), new Point(data.x2, data.y2), data.outer);
                 UpdateLineCmd cmd = new UpdateLineCmd(oldLine, newState);
-                cmd.execute();
+                executeCommand(cmd);
             }
         } 
         // RECTANGLE
@@ -369,13 +376,46 @@ public class DrawingController {
             Rectangle oldRect = (Rectangle) selected;
             DrawingFrame.RectangleEditData data = frame.openRectangleEditDialog(oldRect);
             if (data != null) {
-                Rectangle newState = new Rectangle(new Point(data.x, data.y), data.height, data.width, data.outer, data.inner);
+                Rectangle newState = new Rectangle(new Point(data.x, data.y), data.width, data.height, data.outer, data.inner);
                 UpdateRectangleCmd cmd = new UpdateRectangleCmd(oldRect, newState);
-                cmd.execute();
+                executeCommand(cmd);
             }
         }
 
         clearSelection();
         refresh();
     }
+    
+    private void executeCommand(Command cmd) {
+        cmd.execute();
+        undoStack.push(cmd);
+        redoStack.clear(); 
+        updateUndoRedoButtons();
+        
+        refresh();
+    }
+    public void undo() {
+        if (!undoStack.isEmpty()) {
+            command.Command cmd = undoStack.pop();
+            cmd.unexecute();
+            redoStack.push(cmd);
+            updateUndoRedoButtons();
+            refresh();
+        }
+    }
+
+    public void redo() {
+        if (!redoStack.isEmpty()) {
+            command.Command cmd = redoStack.pop();
+            cmd.execute();
+            undoStack.push(cmd);
+            updateUndoRedoButtons();
+            refresh();
+        }
+    }
+    private void updateUndoRedoButtons() {
+        frame.getBtnUndo().setEnabled(!undoStack.isEmpty());
+        frame.getBtnRedo().setEnabled(!redoStack.isEmpty());
+    }
+   
 }

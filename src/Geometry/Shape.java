@@ -42,5 +42,6 @@ public abstract class Shape implements Moveable, Comparable {
 		// TODO Auto-generated method stub
 		
 	}
+	public abstract Shape clone();
 	
 }

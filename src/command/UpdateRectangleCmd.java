@@ -1,13 +1,12 @@
 package command;
 
-import Geometry.Point;
 import Geometry.Rectangle;
 
 public class UpdateRectangleCmd implements Command {
 
 	private Rectangle oldState;    
 	private Rectangle newState;    
-	private Rectangle tempState = new Rectangle(new Point(), 0, 0);
+	private Rectangle tempState;
 
 	public UpdateRectangleCmd(Rectangle oldState, Rectangle newState) {
 		this.oldState = oldState;
@@ -17,16 +16,9 @@ public class UpdateRectangleCmd implements Command {
 	@Override
 	public void execute() {
 		
-		tempState.getPoint().setX(oldState.getPoint().getX());
-		tempState.getPoint().setY(oldState.getPoint().getY());
-		tempState.setHeight(oldState.getHeight());
-		tempState.setWidth(oldState.getWidth());
-		tempState.setColor(oldState.getColor());
-		tempState.setInnerColor(oldState.getInnerColor());
+		tempState = oldState.clone();
 
-	
-		oldState.getPoint().setX(newState.getPoint().getX());
-		oldState.getPoint().setY(newState.getPoint().getY());
+		oldState.setPoint(newState.getPoint().clone());
 		oldState.setHeight(newState.getHeight());
 		oldState.setWidth(newState.getWidth());
 		oldState.setColor(newState.getColor());
@@ -36,8 +28,7 @@ public class UpdateRectangleCmd implements Command {
 	@Override
 	public void unexecute() {
 		
-		oldState.getPoint().setX(tempState.getPoint().getX());
-		oldState.getPoint().setY(tempState.getPoint().getY());
+		oldState.setPoint(tempState.getPoint().clone());
 		oldState.setHeight(tempState.getHeight());
 		oldState.setWidth(tempState.getWidth());
 		oldState.setColor(tempState.getColor());

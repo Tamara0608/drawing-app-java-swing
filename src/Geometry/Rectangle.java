@@ -23,19 +23,19 @@ public class Rectangle extends Shape {
 		this.height = height;
 		this.selected = selected;
 	}
-	public Rectangle(Point upperLeftPoint, int height, int width, Color color, Color innerColor) {
-		this(upperLeftPoint, height, width);
+	public Rectangle(Point upperLeftPoint, int width, int height, Color color, Color innerColor) {
+		this(upperLeftPoint, width, height);
 		setColor(color);
 		setInnerColor(innerColor);
 	}
 
-	public Rectangle(Point upperLeftPoint, int height, int width, boolean selected, Color color) {
-		this(upperLeftPoint, height, width, selected);
+	public Rectangle(Point upperLeftPoint, int width, int height, boolean selected, Color color) {
+		this(upperLeftPoint, width, height, selected);
 		setColor(color);
 	}
 
-	public Rectangle(Point upperLeftPoint, int height, int width, boolean selected, Color color, Color innerColor) {
-		this(upperLeftPoint, height, width, selected, color);
+	public Rectangle(Point upperLeftPoint, int width, int height, boolean selected, Color color, Color innerColor) {
+		this(upperLeftPoint,  width,  height, selected, color);
 		setInnerColor(innerColor);
 	}
 
@@ -132,5 +132,22 @@ public class Rectangle extends Shape {
 			return this.area() - shapeToCompare.area();
 		}
 		return 0;
+	}
+	
+	@Override
+	public Rectangle clone() {
+	    Rectangle clone = new Rectangle();
+	    
+	    if (this.getPoint() != null) {
+	        clone.setPoint(this.getPoint().clone());
+	    }
+	    
+	    clone.setWidth(this.getWidth());
+	    clone.setHeight(this.getHeight());
+	    clone.setColor(this.getColor());
+	    clone.setInnerColor(this.getInnerColor());
+	    clone.setSelected(this.isSelected());
+	    
+	    return clone;
 	}
 }

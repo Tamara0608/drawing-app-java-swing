@@ -14,8 +14,8 @@ public class UpdatePointCmd implements Command {
 
     @Override
     public void execute() {
-        // 1. Čuvamo trenutno stanje stare tačke pre izmene
-        tempState = new Point(oldState.getX(), oldState.getY(), oldState.getColor());
+    	
+    	tempState = oldState.clone();
 
         // 2. Menjamo staru tačku vrednostima iz nove
         oldState.setX(newState.getX());

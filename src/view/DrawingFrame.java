@@ -44,7 +44,8 @@ public class DrawingFrame extends JFrame {
 
     private JButton btnModify;
     private JButton btnDelete;
-
+    private JButton btnUndo;
+    private JButton btnRedo;
     private JButton btnInnerColor;
     private JLabel lblInner;
 
@@ -105,6 +106,14 @@ public class DrawingFrame extends JFrame {
 
         btnDelete = new JButton("Delete");
         panelCenterButtons.add(btnDelete);
+        
+        btnUndo = new JButton("Undo");
+        btnUndo.setEnabled(false);
+        panelCenterButtons.add(btnUndo);
+
+        btnRedo = new JButton("Redo");
+        btnRedo.setEnabled(false);
+        panelCenterButtons.add(btnRedo);
 
         JPanel panelInner = new JPanel(new BorderLayout());
         panelSouth.add(panelInner, BorderLayout.WEST);
@@ -520,4 +529,6 @@ public class DrawingFrame extends JFrame {
             return null;
         }
     }
+    public JButton getBtnUndo() { return btnUndo; }
+    public JButton getBtnRedo() { return btnRedo; }
 }

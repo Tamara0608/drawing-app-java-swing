@@ -104,4 +104,20 @@ public class Line extends Shape {
 	}
 		return 0;
 }
+	@Override
+	public Line clone() {
+	    Line clone = new Line();
+	    
+	    if (this.getStartPoint() != null) {
+	        clone.setStartPoint(this.getStartPoint().clone());
+	    }
+	    if (this.getEndPoint() != null) {
+	        clone.setEndPoint(this.getEndPoint().clone());
+	    }
+	    
+	    clone.setColor(this.getColor());
+	    clone.setSelected(this.isSelected());
+	    
+	    return clone;
+	}
 }

@@ -7,7 +7,7 @@ public class UpdateLineCmd implements Command {
 
 	private Line oldState;    
 	private Line newState;    
-	private Line tempState = new Line(new Point(), new Point()); 
+	private Line tempState;
 
 	public UpdateLineCmd(Line oldState, Line newState) {
 		this.oldState = oldState;
@@ -17,27 +17,18 @@ public class UpdateLineCmd implements Command {
 	@Override
 	public void execute() {
 		
-		tempState.getStartPoint().setX(oldState.getStartPoint().getX());
-		tempState.getStartPoint().setY(oldState.getStartPoint().getY());
-		tempState.getEndPoint().setX(oldState.getEndPoint().getX());
-		tempState.getEndPoint().setY(oldState.getEndPoint().getY());
-		tempState.setColor(oldState.getColor());
+		tempState = oldState.clone(); 
 
-	
-		oldState.getStartPoint().setX(newState.getStartPoint().getX());
-		oldState.getStartPoint().setY(newState.getStartPoint().getY());
-		oldState.getEndPoint().setX(newState.getEndPoint().getX());
-		oldState.getEndPoint().setY(newState.getEndPoint().getY());
-		oldState.setColor(newState.getColor());
+        oldState.setStartPoint(newState.getStartPoint().clone());
+        oldState.setEndPoint(newState.getEndPoint().clone());
+        oldState.setColor(newState.getColor());
 	}
 
 	@Override
 	public void unexecute() {
 		
-		oldState.getStartPoint().setX(tempState.getStartPoint().getX());
-		oldState.getStartPoint().setY(tempState.getStartPoint().getY());
-		oldState.getEndPoint().setX(tempState.getEndPoint().getX());
-		oldState.getEndPoint().setY(tempState.getEndPoint().getY());
-		oldState.setColor(tempState.getColor());
+		oldState.setStartPoint(tempState.getStartPoint().clone());
+        oldState.setEndPoint(tempState.getEndPoint().clone());
+        oldState.setColor(tempState.getColor());
 	}
 }

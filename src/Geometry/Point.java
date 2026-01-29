@@ -88,6 +88,16 @@ public class Point extends Shape {
 		this.x = x;
 		this.y = y;
 	}
+	
+	@Override
+	public Point clone() {
+	    Point clone = new Point();
+	    clone.setX(this.getX());
+	    clone.setY(this.getY());
+	    clone.setColor(this.getColor());
+	    clone.setSelected(this.isSelected());
+	    return clone;
+	}
 
 	@Override
 	public void moveBy(int x, int y) {

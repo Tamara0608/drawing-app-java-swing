@@ -125,4 +125,21 @@ public class Circle extends Shape {
 		}
 		return 0;
 	}
+	
+	@Override
+	public Circle clone() {
+	    
+	    Circle clone = new Circle();
+	   
+	    if (this.getCenter() != null) {
+	        clone.setCenter(this.getCenter().clone());
+	    }
+	    
+	    clone.setRadius(this.getRadius());
+	    clone.setColor(this.getColor());
+	    clone.setInnerColor(this.getInnerColor());
+	    clone.setSelected(this.isSelected());
+	    
+	    return clone;
+	}
 }

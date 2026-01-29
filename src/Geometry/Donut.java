@@ -134,4 +134,22 @@ public class Donut extends Circle {
 		}
 		return 0;
 	}
+	
+	@Override
+	public Donut clone() {
+	    Donut clone = new Donut();
+	    
+	    // Kloniramo centar
+	    if (this.getCenter() != null) {
+	        clone.setCenter(this.getCenter().clone());
+	    }
+	    
+	    clone.setRadius(this.getRadius());      // Spoljašnji r
+	    clone.setInnerRadius(this.getInnerRadius()); // Unutrašnji r
+	    clone.setColor(this.getColor());
+	    clone.setInnerColor(this.getInnerColor());
+	    clone.setSelected(this.isSelected());
+	    
+	    return clone;
+	}
 }

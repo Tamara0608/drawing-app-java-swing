@@ -7,7 +7,7 @@ public class UpdateCircleCmd implements Command {
 
 	private Circle oldState;    
 	private Circle newState;   
-	private Circle tempState = new Circle(); 
+	private Circle tempState; 
 
 	public UpdateCircleCmd(Circle oldState, Circle newState) {
 		this.oldState = oldState;
@@ -17,11 +17,8 @@ public class UpdateCircleCmd implements Command {
 	@Override
 	public void execute() {
 		
-		tempState.setCenter(new Point(oldState.getCenter().getX(), oldState.getCenter().getY()));
-		tempState.setRadius(oldState.getRadius());
-		tempState.setColor(oldState.getColor());
-		tempState.setInnerColor(oldState.getInnerColor());
-
+		tempState = oldState.clone();
+		
 		oldState.getCenter().setX(newState.getCenter().getX());
 		oldState.getCenter().setY(newState.getCenter().getY());
 		oldState.setRadius(newState.getRadius());
@@ -32,10 +29,9 @@ public class UpdateCircleCmd implements Command {
 	@Override
 	public void unexecute() {
 		
-		oldState.getCenter().setX(tempState.getCenter().getX());
-		oldState.getCenter().setY(tempState.getCenter().getY());
-		oldState.setRadius(tempState.getRadius());
-		oldState.setColor(tempState.getColor());
-		oldState.setInnerColor(tempState.getInnerColor());
+		oldState.setCenter(tempState.getCenter().clone()); 
+	    oldState.setRadius(tempState.getRadius());
+	    oldState.setColor(tempState.getColor());
+	    oldState.setInnerColor(tempState.getInnerColor());
 	}
 }
