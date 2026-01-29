@@ -35,4 +35,9 @@ public class UpdateDonutCmd implements Command {
         oldState.setColor(tempState.getColor());
         oldState.setInnerColor(tempState.getInnerColor());
 	}
+	
+	@Override
+	public String toString() {
+	    return "Updated Donut: [" + tempState.toString() + "] to [" + newState.toString() + "]";
+	}
 }

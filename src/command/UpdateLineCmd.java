@@ -31,4 +31,8 @@ public class UpdateLineCmd implements Command {
         oldState.setEndPoint(tempState.getEndPoint().clone());
         oldState.setColor(tempState.getColor());
 	}
+	@Override
+	public String toString() {
+	    return "Updated Line: [" + tempState.toString() + "] to [" + newState.toString() + "]";
+	}
 }

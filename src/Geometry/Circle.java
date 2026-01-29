@@ -104,7 +104,8 @@ public class Circle extends Shape {
 
 
 	public String toString() {
-		return "Ceter point: " + this.center + ", Radius: " + this.radius;
+		return "Ceter point: " + this.center + ", Radius: " + this.radius+ 
+		           ", Edge color: " + getColor() + ", Inner color: " + getInnerColor();
 	}
 
 	@Override

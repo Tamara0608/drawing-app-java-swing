@@ -22,5 +22,10 @@ public class RemoveShapeCmd implements Command {
     public void unexecute() {
         model.add(shape);
     }
+    
+    @Override
+    public String toString() {
+        return "Removed: " + shape.toString();
+    }
 
 }

@@ -34,4 +34,9 @@ public class UpdateRectangleCmd implements Command {
 		oldState.setColor(tempState.getColor());
 		oldState.setInnerColor(tempState.getInnerColor());
 	}
+	
+	@Override
+	public String toString() {
+	    return "Updated Rectangle: [" + tempState.toString() + "] to [" + newState.toString() + "]";
+	}
 }

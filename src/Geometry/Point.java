@@ -80,7 +80,7 @@ public class Point extends Shape {
 	}
 
 	public String toString() {
-		return "(" + this.x + ", " + this.y + ")";
+		return "(" + this.x + ", " + this.y + "), Color: " + getColor();
 	}
 
 	@Override

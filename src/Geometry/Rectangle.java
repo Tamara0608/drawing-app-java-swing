@@ -112,7 +112,8 @@ public class Rectangle extends Shape {
 	}
 
 	public String toString() {
-		return "Upper left point: " + this.point + ", Width: " + this.width + ", Height: " + this.height;
+		return "Upper left point: " + this.point + ", Width: " + this.width + ", Height: " + this.height
+				+ ", Edge color: " + getColor() + ", Inner color: " + getInnerColor();
 	}
 
 	@Override

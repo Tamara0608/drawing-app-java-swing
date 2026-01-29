@@ -389,9 +389,11 @@ public class DrawingController {
     private void executeCommand(Command cmd) {
         cmd.execute();
         undoStack.push(cmd);
-        redoStack.clear(); 
-        updateUndoRedoButtons();
+        redoStack.clear();
         
+        frame.getLogArea().append("Executed: " + cmd.toString() + "\n");
+             
+        updateUndoRedoButtons(); 
         refresh();
     }
     public void undo() {
@@ -399,6 +401,10 @@ public class DrawingController {
             command.Command cmd = undoStack.pop();
             cmd.unexecute();
             redoStack.push(cmd);
+            
+            frame.getLogArea().append("Undo: " + cmd.toString() + "\n");
+            frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
+            
             updateUndoRedoButtons();
             refresh();
         }
@@ -409,6 +415,10 @@ public class DrawingController {
             command.Command cmd = redoStack.pop();
             cmd.execute();
             undoStack.push(cmd);
+            
+            frame.getLogArea().append("Redo: " + cmd.toString() + "\n");
+            frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
+            
             updateUndoRedoButtons();
             refresh();
         }

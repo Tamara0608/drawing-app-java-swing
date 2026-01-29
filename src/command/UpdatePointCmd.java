@@ -30,4 +30,9 @@ public class UpdatePointCmd implements Command {
         oldState.setY(tempState.getY());
         oldState.setColor(tempState.getColor());
     }
+    
+    @Override
+    public String toString() {
+        return "Updated Point: " + tempState.toString() + " -> " + newState.toString();
+    }
 }

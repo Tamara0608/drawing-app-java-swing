@@ -2,6 +2,7 @@ package view;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 
 import javax.swing.ButtonGroup;
@@ -9,6 +10,8 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JToggleButton;
 import javax.swing.JOptionPane;
 import javax.swing.border.EmptyBorder;
@@ -30,6 +33,7 @@ public class DrawingFrame extends JFrame {
 
     private JPanel contentPane;
     private String currentTool;
+    private JTextArea logArea;
 
     private DrawingView view;
 
@@ -91,8 +95,11 @@ public class DrawingFrame extends JFrame {
         shapeG.add(tglbtnDonut);
         panelNorth.add(tglbtnDonut);
 
+        JPanel combinedSouthPanel = new JPanel(new BorderLayout());
+        contentPane.add(combinedSouthPanel, BorderLayout.SOUTH);
+
         JPanel panelSouth = new JPanel(new BorderLayout());
-        contentPane.add(panelSouth, BorderLayout.SOUTH);
+        combinedSouthPanel.add(panelSouth, BorderLayout.SOUTH); 
 
         JPanel panelCenterButtons = new JPanel();
         panelSouth.add(panelCenterButtons, BorderLayout.CENTER);
@@ -117,21 +124,31 @@ public class DrawingFrame extends JFrame {
 
         JPanel panelInner = new JPanel(new BorderLayout());
         panelSouth.add(panelInner, BorderLayout.WEST);
-
         lblInner = new JLabel("Inner color");
         panelInner.add(lblInner, BorderLayout.NORTH);
-
         btnInnerColor = new JButton();
+        btnInnerColor.setPreferredSize(new Dimension(40, 20));
         panelInner.add(btnInnerColor, BorderLayout.CENTER);
 
         JPanel panelOuter = new JPanel(new BorderLayout());
         panelSouth.add(panelOuter, BorderLayout.EAST);
-
         lblOuter = new JLabel("Outer color");
         panelOuter.add(lblOuter, BorderLayout.NORTH);
-
         btnOuterColor = new JButton();
+        btnOuterColor.setPreferredSize(new Dimension(40, 20));
         panelOuter.add(btnOuterColor, BorderLayout.CENTER);
+        
+        logArea = new JTextArea();
+        logArea.setEditable(false); 
+        logArea.setRows(5); 
+        JScrollPane scrollPane = new JScrollPane(logArea);
+        scrollPane.setPreferredSize(new Dimension(0, 80));
+        
+        JPanel panelLog = new JPanel(new BorderLayout());
+        panelLog.add(new JLabel(" Activity Log:"), BorderLayout.NORTH);
+        panelLog.add(scrollPane, BorderLayout.CENTER);
+
+        combinedSouthPanel.add(panelLog, BorderLayout.CENTER);
     }
 
     public void setColorControlsVisible(boolean visible) {
@@ -529,6 +546,12 @@ public class DrawingFrame extends JFrame {
             return null;
         }
     }
+    
+    public JTextArea getLogArea() {
+        return logArea;
+    }
+    
     public JButton getBtnUndo() { return btnUndo; }
     public JButton getBtnRedo() { return btnRedo; }
+   
 }

@@ -24,5 +24,10 @@ public class AddShapeCmd implements Command {
         
         model.remove(shape);
     }
+    
+    @Override
+    public String toString() {
+        return "Added: " + shape.toString();
+    }
 }
 

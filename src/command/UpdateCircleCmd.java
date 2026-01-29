@@ -34,4 +34,9 @@ public class UpdateCircleCmd implements Command {
 	    oldState.setColor(tempState.getColor());
 	    oldState.setInnerColor(tempState.getInnerColor());
 	}
+	
+	@Override
+	public String toString() {
+	    return "Updated: " + tempState.toString() + " -> " + newState.toString();
+	}
 }

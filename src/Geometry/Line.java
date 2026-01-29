@@ -82,7 +82,7 @@ public class Line extends Shape {
 	}
 
 	public String toString() {
-		return this.startPoint + " --> " + this.endPoint;
+		return this.startPoint + " --> " + this.endPoint + ", Color: " + getColor();
 	}
 
 	@Override
