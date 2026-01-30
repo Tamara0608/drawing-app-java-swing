@@ -1,8 +1,6 @@
 package Geometry;
 
-import java.awt.Component;
 import java.awt.EventQueue;
-
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
@@ -11,8 +9,6 @@ import javax.swing.JOptionPane;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import java.awt.event.ActionListener;
-import java.util.List;
-import java.util.Stack;
 import java.awt.event.ActionEvent;
 
 public class FrmStack extends JFrame {

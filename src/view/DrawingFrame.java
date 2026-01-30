@@ -20,9 +20,11 @@ import Geometry.Circle;
 import Geometry.DLGPoint;
 import Geometry.DlgCircle;
 import Geometry.DlgDonutDraw;
+import Geometry.DlgHexagon;
 import Geometry.DlgLine;
 import Geometry.DlgRectangle;
 import Geometry.Donut;
+import Geometry.HexagonAdapter;
 import Geometry.Line;
 import Geometry.Point;
 import Geometry.Rectangle;
@@ -45,6 +47,7 @@ public class DrawingFrame extends JFrame {
     private JToggleButton tglbtnCircle;
     private JToggleButton tglbtnDonut;
     private JToggleButton tglbtnSelect;
+    private JToggleButton tglbtnHexagon;
 
     private JButton btnModify;
     private JButton btnDelete;
@@ -98,6 +101,10 @@ public class DrawingFrame extends JFrame {
         tglbtnDonut = new JToggleButton("Donut");
         shapeG.add(tglbtnDonut);
         panelNorth.add(tglbtnDonut);
+        
+        tglbtnHexagon = new JToggleButton("Hexagon"); 
+        shapeG.add(tglbtnHexagon);
+        panelNorth.add(tglbtnHexagon);
 
         JPanel combinedSouthPanel = new JPanel(new BorderLayout());
         contentPane.add(combinedSouthPanel, BorderLayout.SOUTH);
@@ -190,7 +197,7 @@ public class DrawingFrame extends JFrame {
     public void setView(DrawingView view) {
         this.view = view;
         contentPane.add(view, BorderLayout.CENTER);
-        revalidate();
+        contentPane.revalidate();
         repaint();
     }
 
@@ -249,6 +256,14 @@ public class DrawingFrame extends JFrame {
             this.inner = inner;
         }
     }
+    
+    public static class HexagonData {
+        public final int radius;
+        public final Color outer, inner;
+        public HexagonData(int radius, Color outer, Color inner) {
+            this.radius = radius; this.outer = outer; this.inner = inner;
+        }
+    }
 
     public static class PointEditData {
         public final int x, y;
@@ -290,6 +305,15 @@ public class DrawingFrame extends JFrame {
         public DonutEditData(int x, int y, int outerRadius, int innerRadius, Color outer, Color inner) {
             this.x = x; this.y = y;
             this.outerRadius = outerRadius; this.innerRadius = innerRadius;
+            this.outer = outer; this.inner = inner;
+        }
+    }
+    
+    public static class HexagonEditData {
+        public final int x, y, radius;
+        public final Color outer, inner;
+        public HexagonEditData(int x, int y, int radius, Color outer, Color inner) {
+            this.x = x; this.y = y; this.radius = radius;
             this.outer = outer; this.inner = inner;
         }
     }
@@ -562,6 +586,39 @@ public class DrawingFrame extends JFrame {
             return null;
         }
     }
+        public HexagonData openHexagonDialog(Color defOuter, Color defInner) {
+            DlgHexagon dlg = new DlgHexagon();
+            dlg.getBtnOuterColor().setBackground(defOuter);
+            dlg.getBtnInnerColor().setBackground(defInner);
+            dlg.getTxtX().setEnabled(false);
+            dlg.getTxtY().setEnabled(false);
+            dlg.setVisible(true);
+            if (!dlg.isConfirm()) return null;
+            try {
+                int r = Integer.parseInt(dlg.getTxtRadius().getText().trim());
+                return new HexagonData(r, dlg.getBtnOuterColor().getBackground(), dlg.getBtnInnerColor().getBackground());
+            } catch (Exception e) { return null; }
+        }
+
+        public HexagonEditData openHexagonEditDialog(HexagonAdapter hex) {
+            DlgHexagon dlg = new DlgHexagon();
+            dlg.getTxtX().setEnabled(true);
+            dlg.getTxtY().setEnabled(true);
+            dlg.getTxtX().setText(String.valueOf(hex.getX()));
+            dlg.getTxtY().setText(String.valueOf(hex.getY()));
+            dlg.getTxtRadius().setText(String.valueOf(hex.getRadius()));
+            dlg.getBtnOuterColor().setBackground(hex.getColor());
+            dlg.getBtnInnerColor().setBackground(hex.getInnerColor());
+            dlg.setVisible(true);
+            if (!dlg.isConfirm()) return null;
+            try {
+                return new HexagonEditData(Integer.parseInt(dlg.getTxtX().getText()), 
+                    Integer.parseInt(dlg.getTxtY().getText()), 
+                    Integer.parseInt(dlg.getTxtRadius().getText()), 
+                    dlg.getBtnOuterColor().getBackground(), dlg.getBtnInnerColor().getBackground());
+            } catch (Exception e) { return null; }
+        
+    }
     
     public JTextArea getLogArea() {
         return logArea;
@@ -573,4 +630,6 @@ public class DrawingFrame extends JFrame {
     public JButton getBtnToBack() { return btnToBack; }
     public JButton getBtnBringToFront() { return btnBringToFront; }
     public JButton getBtnBringToBack() { return btnBringToBack; }
+    public JToggleButton getTglbtnHexagon() {return tglbtnHexagon; 
+    }
 }

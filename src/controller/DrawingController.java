@@ -46,6 +46,7 @@ public class DrawingController {
     private int rectangleWidth;
     private int rectangleHeight;
     private int circleRadius;
+    private int hexagonRadius;
     private int donutOuterRadius;
     private int donutInnerRadius;
 
@@ -180,6 +181,25 @@ public class DrawingController {
             setTool("Donut");
             startPoint = null;
         });
+        
+        frame.getTglbtnHexagon().addActionListener(e -> {
+            if (!frame.getTglbtnHexagon().isSelected()) return;
+
+            DrawingFrame.HexagonData data = frame.openHexagonDialog(globalOuterColor, globalInnerColor);
+
+            if (data == null) {
+                frame.getTglbtnHexagon().setSelected(false);
+                return;
+            }
+
+       
+            this.hexagonRadius = data.radius;
+            this.fillOuterColor = data.outer;
+            this.fillInnerColor = data.inner;
+
+            setTool("Hexagon");
+            startPoint = null;
+        });
 
         frame.getTglbtnSelect().addActionListener(e -> {
             if (!frame.getTglbtnSelect().isSelected()) return;
@@ -272,6 +292,10 @@ public class DrawingController {
             case "Donut":
                 shapeToAdd = new Donut(new Point(x, y), donutOuterRadius, donutInnerRadius,
                         fillOuterColor, fillInnerColor);
+                break;
+              
+            case "Hexagon":
+                shapeToAdd = new Geometry.HexagonAdapter(new Point(x, y), hexagonRadius, fillOuterColor, fillInnerColor);
                 break;
 
             default:
@@ -384,7 +408,16 @@ public class DrawingController {
                 executeCommand(cmd);
             }
         }
-
+        //HEKSAGON
+        else if (selected instanceof Geometry.HexagonAdapter) {
+            Geometry.HexagonAdapter oldHex = (Geometry.HexagonAdapter) selected;
+            DrawingFrame.HexagonEditData data = frame.openHexagonEditDialog(oldHex);
+            if (data != null) {
+                Geometry.HexagonAdapter newState = new Geometry.HexagonAdapter(new Point(data.x, data.y), data.radius, data.outer, data.inner);
+                command.UpdateHexagonCmd cmd = new command.UpdateHexagonCmd(oldHex, newState);
+                executeCommand(cmd);
+            }
+        }
         clearSelection();
         refresh();
     }
