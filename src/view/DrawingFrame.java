@@ -52,6 +52,10 @@ public class DrawingFrame extends JFrame {
     private JButton btnRedo;
     private JButton btnInnerColor;
     private JLabel lblInner;
+    private JButton btnToFront;
+    private JButton btnToBack;
+    private JButton btnBringToFront;
+    private JButton btnBringToBack;
 
     private JButton btnOuterColor;
     private JLabel lblOuter;
@@ -59,7 +63,7 @@ public class DrawingFrame extends JFrame {
     public DrawingFrame() {
         setTitle("Tamara Lackovic IT64-2023");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setBounds(100, 100, 527, 388);
+        setBounds(100, 100, 700, 700);
 
         contentPane = new JPanel();
         contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -121,6 +125,18 @@ public class DrawingFrame extends JFrame {
         btnRedo = new JButton("Redo");
         btnRedo.setEnabled(false);
         panelCenterButtons.add(btnRedo);
+        
+        btnToBack = new JButton("To Back");
+        panelCenterButtons.add(btnToBack);
+
+        btnToFront = new JButton("To Front");
+        panelCenterButtons.add(btnToFront);
+
+        btnBringToBack = new JButton("Bring To Back");
+        panelCenterButtons.add(btnBringToBack);
+
+        btnBringToFront = new JButton("Bring To Front");
+        panelCenterButtons.add(btnBringToFront);
 
         JPanel panelInner = new JPanel(new BorderLayout());
         panelSouth.add(panelInner, BorderLayout.WEST);
@@ -553,5 +569,8 @@ public class DrawingFrame extends JFrame {
     
     public JButton getBtnUndo() { return btnUndo; }
     public JButton getBtnRedo() { return btnRedo; }
-   
+    public JButton getBtnToFront() { return btnToFront; }
+    public JButton getBtnToBack() { return btnToBack; }
+    public JButton getBtnBringToFront() { return btnBringToFront; }
+    public JButton getBtnBringToBack() { return btnBringToBack; }
 }

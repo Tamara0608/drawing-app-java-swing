@@ -27,7 +27,7 @@ public class DrawingModel {
         return shapes.size();
     }
     public List<Shape> getShapes() {
-        return Collections.unmodifiableList(shapes);
+        return shapes;
     }
 
     public Shape getSelectedShape() {

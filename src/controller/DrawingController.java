@@ -1,6 +1,7 @@
 package controller;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.util.Stack;
 import command.Command;
 import java.awt.event.MouseAdapter;
@@ -55,6 +56,20 @@ public class DrawingController {
         initDefaultUIState();
         initListeners();
         initMouseForwarding();
+        updateState();
+    }
+    private void updateState() {
+        boolean hasSel = (model.getSelectedShape() != null);
+        
+        frame.getBtnModify().setEnabled(hasSel);
+        frame.getBtnDelete().setEnabled(hasSel);
+        frame.getBtnToFront().setEnabled(hasSel);
+        frame.getBtnToBack().setEnabled(hasSel);
+        frame.getBtnBringToFront().setEnabled(hasSel);
+        frame.getBtnBringToBack().setEnabled(hasSel);
+       
+        frame.getBtnUndo().setEnabled(!undoStack.isEmpty());
+        frame.getBtnRedo().setEnabled(!redoStack.isEmpty());
     }
 
     private void setTool(String tool) {
@@ -201,6 +216,10 @@ public class DrawingController {
  
         frame.getBtnUndo().addActionListener(e -> undo());
         frame.getBtnRedo().addActionListener(e -> redo());
+        frame.getBtnToBack().addActionListener(e -> toBack());
+        frame.getBtnToFront().addActionListener(e -> toFront());
+        frame.getBtnBringToBack().addActionListener(e -> bringToBack());
+        frame.getBtnBringToFront().addActionListener(e -> bringToFront());
 
     }
 
@@ -266,44 +285,28 @@ public class DrawingController {
     }
 
     private void selectShape(int x, int y) {
-        Shape shapeToSelect = null;
-
+    	Shape shapeToSelect = null;
         for (int i = model.size() - 1; i >= 0; i--) {
-            Shape shape = model.get(i);
-            if (shape.contains(x, y)) {
-                shapeToSelect = shape;
-                break;
-            }
+            if (model.get(i).contains(x, y)) { shapeToSelect = model.get(i); break; }
         }
         
         if (shapeToSelect == null) {
-            for (int i = 0; i < model.size(); i++) {
-                model.get(i).setSelected(false);
-            }
+            for (int i = 0; i < model.size(); i++) model.get(i).setSelected(false);
             model.setSelectedShape(null);
-            return;
-        }
-
-        boolean shouldBeSelected = !shapeToSelect.isSelected();
-        shapeToSelect.setSelected(shouldBeSelected);
-
-        if (shouldBeSelected) {
-            model.setSelectedShape(shapeToSelect);
-            return;
-        }
-
-        if (model.getSelectedShape() == shapeToSelect) {
-            Shape newActive = null;
-
-            for (int i = model.size() - 1; i >= 0; i--) {
-                if (model.get(i).isSelected()) {
-                    newActive = model.get(i);
-                    break;
-                }
+            frame.getLogArea().append("Deselected all shapes\n");
+        } else {
+            boolean shouldBeSel = !shapeToSelect.isSelected();
+            shapeToSelect.setSelected(shouldBeSel);
+            if (shouldBeSel) {
+                model.setSelectedShape(shapeToSelect);
+                frame.getLogArea().append("Selected: " + shapeToSelect.toString() + "\n");
+            } else {
+                model.setSelectedShape(null);
+                frame.getLogArea().append("Deselected: " + shapeToSelect.toString() + "\n");
             }
-
-            model.setSelectedShape(newActive);
         }
+        updateState(); 
+        refresh();
     }
 
     public void deleteSelectedShape() {
@@ -392,8 +395,10 @@ public class DrawingController {
         redoStack.clear();
         
         frame.getLogArea().append("Executed: " + cmd.toString() + "\n");
+        
+        frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
              
-        updateUndoRedoButtons(); 
+        updateState();
         refresh();
     }
     public void undo() {
@@ -405,7 +410,7 @@ public class DrawingController {
             frame.getLogArea().append("Undo: " + cmd.toString() + "\n");
             frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
             
-            updateUndoRedoButtons();
+            updateState();
             refresh();
         }
     }
@@ -419,13 +424,54 @@ public class DrawingController {
             frame.getLogArea().append("Redo: " + cmd.toString() + "\n");
             frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
             
-            updateUndoRedoButtons();
+            updateState();
             refresh();
         }
     }
-    private void updateUndoRedoButtons() {
-        frame.getBtnUndo().setEnabled(!undoStack.isEmpty());
-        frame.getBtnRedo().setEnabled(!redoStack.isEmpty());
+    public void toFront() {
+        Shape selected = model.getSelectedShape();
+        if (selected != null) {
+            int index = model.getShapes().indexOf(selected);
+            if (index < model.size() - 1) {
+                executeCommand(new command.ToFrontCmd(model, selected));
+            } else {
+                frame.warning("Shape is already at the top.");
+            }
+        } else {
+            frame.warning("Please select a shape first.");
+        }
+    }
+
+    public void toBack() {
+        Shape selected = model.getSelectedShape();
+        if (selected != null) {
+            int index = model.getShapes().indexOf(selected);
+            if (index > 0) {
+                executeCommand(new command.ToBackCmd(model, selected));
+            } else {
+                frame.warning("Shape is already at the bottom.");
+            }
+        } else {
+            frame.warning("Please select a shape first.");
+        }
+    }
+
+    public void bringToFront() {
+        Shape selected = model.getSelectedShape();
+        if (selected != null) {
+            executeCommand(new command.BringToFrontCmd(model, selected));
+        } else {
+            frame.warning("Please select a shape first.");
+        }
+    }
+
+    public void bringToBack() {
+        Shape selected = model.getSelectedShape();
+        if (selected != null) {
+            executeCommand(new command.BringToBackCmd(model, selected));
+        } else {
+            frame.warning("Please select a shape first.");
+        }
     }
    
 }
