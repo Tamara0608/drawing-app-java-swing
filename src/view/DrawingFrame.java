@@ -1,6 +1,8 @@
 package view;
 
 import java.awt.BorderLayout;
+
+
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -28,8 +30,13 @@ import Geometry.HexagonAdapter;
 import Geometry.Line;
 import Geometry.Point;
 import Geometry.Rectangle;
+import Geometry.Shape;
+import controller.DrawingController;
 
-public class DrawingFrame extends JFrame {
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+
+public class DrawingFrame extends JFrame implements PropertyChangeListener {
 
     private static final long serialVersionUID = 1L;
 
@@ -38,6 +45,7 @@ public class DrawingFrame extends JFrame {
     private JTextArea logArea;
 
     private DrawingView view;
+    private DrawingController controller;
 
     private final ButtonGroup shapeG = new ButtonGroup();
 
@@ -77,6 +85,18 @@ public class DrawingFrame extends JFrame {
         setColorControlsVisible(true);
     }
 
+    public void setController(DrawingController controller) {
+        this.controller = controller;
+        
+        btnUndo.addActionListener(e -> this.controller.undo());
+        btnRedo.addActionListener(e -> this.controller.redo());
+        btnToFront.addActionListener(e -> this.controller.toFront());
+        btnToBack.addActionListener(e -> this.controller.toBack());
+        btnBringToFront.addActionListener(e -> this.controller.bringToFront());
+        btnBringToBack.addActionListener(e -> this.controller.bringToBack());
+        btnDelete.addActionListener(e -> this.controller.deleteSelectedShape());
+        btnModify.addActionListener(e -> this.controller.modifySelectedShape());
+    }
     private void initGUI() {
 
         JPanel panelNorth = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
@@ -120,9 +140,11 @@ public class DrawingFrame extends JFrame {
         panelCenterButtons.add(tglbtnSelect);
 
         btnModify = new JButton("Modify");
+        btnModify.setEnabled(false);
         panelCenterButtons.add(btnModify);
 
         btnDelete = new JButton("Delete");
+        btnDelete.setEnabled(false);
         panelCenterButtons.add(btnDelete);
         
         btnUndo = new JButton("Undo");
@@ -134,15 +156,19 @@ public class DrawingFrame extends JFrame {
         panelCenterButtons.add(btnRedo);
         
         btnToBack = new JButton("To Back");
+        btnToBack.setEnabled(false);
         panelCenterButtons.add(btnToBack);
 
         btnToFront = new JButton("To Front");
+        btnToFront.setEnabled(false);    
         panelCenterButtons.add(btnToFront);
 
         btnBringToBack = new JButton("Bring To Back");
+        btnBringToBack.setEnabled(false); 
         panelCenterButtons.add(btnBringToBack);
 
         btnBringToFront = new JButton("Bring To Front");
+        btnBringToFront.setEnabled(false);
         panelCenterButtons.add(btnBringToFront);
 
         JPanel panelInner = new JPanel(new BorderLayout());
@@ -363,19 +389,8 @@ public class DrawingFrame extends JFrame {
         dlg.setVisible(true);
         if (!dlg.isConfirm()) return null;
 
-        try {
-            int r = Integer.parseInt(dlg.getTxtRadius().getText().trim());
-            if (r <= 0) throw new NumberFormatException();
-
-            return new CircleData(
-                    r,
-                    dlg.getBtnOuterColor().getBackground(),
-                    dlg.getBtnInnerColor().getBackground()
-            );
-        } catch (NumberFormatException e) {
-            warning("Radius must be a positive integer.");
-            return null;
-        }
+        int r = Integer.parseInt(dlg.getTxtRadius().getText().trim());
+        return new CircleData(r, dlg.getBtnOuterColor().getBackground(),dlg.getBtnInnerColor().getBackground());
     }
 
     public DonutData openDonutDialog(Color defOuter, Color defInner) {
@@ -632,4 +647,43 @@ public class DrawingFrame extends JFrame {
     public JButton getBtnBringToBack() { return btnBringToBack; }
     public JToggleButton getTglbtnHexagon() {return tglbtnHexagon; 
     }
+    
+    @Override
+    public void propertyChange(PropertyChangeEvent evt) {
+      
+        model.DrawingModel model = view.getModel();
+        
+        int selectionCount = model.getSelectedCount();
+        int totalShapes = model.size();
+        
+     
+        int selectedIndex = -1;
+        if (selectionCount == 1) {
+            Shape selected = model.getSingleSelected();
+            if (selected != null) {
+                selectedIndex = model.getShapes().indexOf(selected);
+            }
+        }
+
+    
+        btnDelete.setEnabled(selectionCount > 0);
+        btnModify.setEnabled(selectionCount == 1);
+
+        if (selectionCount == 1 && totalShapes > 1) {
+            boolean isAtTop = (selectedIndex == totalShapes - 1);
+            boolean isAtBottom = (selectedIndex == 0);
+
+            btnToFront.setEnabled(!isAtTop);
+            btnBringToFront.setEnabled(!isAtTop);
+            btnToBack.setEnabled(!isAtBottom);
+            btnBringToBack.setEnabled(!isAtBottom);
+        } else {
+            btnToFront.setEnabled(false);
+            btnBringToFront.setEnabled(false);
+            btnToBack.setEnabled(false);
+            btnBringToBack.setEnabled(false);
+        }
+    }
+
+
 }

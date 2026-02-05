@@ -23,13 +23,11 @@ public class ToFrontCmd implements Command {
         }
     }
 
-    @Override
     public void unexecute() {
-        int currentIndex = model.getShapes().indexOf(shape);
-        if (currentIndex > 0) {
-            Collections.swap(model.getShapes(), currentIndex, currentIndex - 1);
-        }
-    }
+    	 if (oldIndex >= 0 && oldIndex < model.getShapes().size() - 1) {
+    	        Collections.swap(model.getShapes(), oldIndex, oldIndex + 1);
+    	    }
+    	}
 
     @Override
     public String toString() {

@@ -72,7 +72,7 @@ public class FrmSort extends JFrame {
 		JButton btnSort = new JButton("Sort");
 		btnSort.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				List<Donut> temp = new ArrayList();
+				List<Donut> temp = new ArrayList<>();
 				for (int i = 0; i < dlm.getSize(); i++) {
 					temp.add(dlm.elementAt(i));
 				}

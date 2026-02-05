@@ -139,9 +139,12 @@ public class Rectangle extends Shape {
 	public Rectangle clone() {
 	    Rectangle clone = new Rectangle();
 	    
-	    if (this.getPoint() != null) {
-	        clone.setPoint(this.getPoint().clone());
-	    }
+	    clone.setPoint(new Point());
+	    
+	    clone.getPoint().setX(this.getPoint().getX());
+	    clone.getPoint().setY(this.getPoint().getY());
+	    clone.getPoint().setColor(this.getPoint().getColor());
+	    clone.getPoint().setSelected(this.getPoint().isSelected());
 	    
 	    clone.setWidth(this.getWidth());
 	    clone.setHeight(this.getHeight());

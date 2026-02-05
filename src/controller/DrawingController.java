@@ -1,7 +1,6 @@
 package controller;
 
 import java.awt.Color;
-import java.awt.Dimension;
 import java.util.Stack;
 import command.Command;
 import java.awt.event.MouseAdapter;
@@ -24,487 +23,457 @@ import view.DrawingView;
 
 public class DrawingController {
 
-    private final DrawingModel model;
-    private final DrawingFrame frame;
-    private Stack<Command> undoStack = new Stack<>();
-    private Stack<Command> redoStack = new Stack<>();
-    
-    private static final Color DEFAULT_POINT_COLOR = Color.BLACK;
-    private static final Color DEFAULT_LINE_COLOR  = Color.BLACK;
-    private static final Color DEFAULT_FILL_OUTER  = Color.BLACK;
-    private static final Color DEFAULT_FILL_INNER  = Color.WHITE;
-    
-    private Color globalOuterColor = DEFAULT_FILL_OUTER;
-    private Color globalInnerColor = DEFAULT_FILL_INNER;
+	private final DrawingModel model;
+	private final DrawingFrame frame;
+	private Stack<Command> undoStack = new Stack<>();
+	private Stack<Command> redoStack = new Stack<>();
 
-    private Color pointColor     = DEFAULT_POINT_COLOR;
-    private Color lineColor      = DEFAULT_LINE_COLOR;
-    private Color fillOuterColor = DEFAULT_FILL_OUTER;
-    private Color fillInnerColor = DEFAULT_FILL_INNER;
+	private static final Color DEFAULT_FILL_OUTER = Color.BLACK;
+	private static final Color DEFAULT_FILL_INNER = Color.WHITE;
 
-    private Point startPoint;
-    private int rectangleWidth;
-    private int rectangleHeight;
-    private int circleRadius;
-    private int hexagonRadius;
-    private int donutOuterRadius;
-    private int donutInnerRadius;
+	private Color globalOuterColor = DEFAULT_FILL_OUTER;
+	private Color globalInnerColor = DEFAULT_FILL_INNER;
 
-    public DrawingController(DrawingModel model, DrawingFrame frame) {
-        this.model = model;
-        this.frame = frame;
+	
+	private Color fillOuterColor = DEFAULT_FILL_OUTER;
+	private Color fillInnerColor = DEFAULT_FILL_INNER;
 
-        initDefaultUIState();
-        initListeners();
-        initMouseForwarding();
-        updateState();
-    }
-    private void updateState() {
-        boolean hasSel = (model.getSelectedShape() != null);
-        
-        frame.getBtnModify().setEnabled(hasSel);
-        frame.getBtnDelete().setEnabled(hasSel);
-        frame.getBtnToFront().setEnabled(hasSel);
-        frame.getBtnToBack().setEnabled(hasSel);
-        frame.getBtnBringToFront().setEnabled(hasSel);
-        frame.getBtnBringToBack().setEnabled(hasSel);
-       
-        frame.getBtnUndo().setEnabled(!undoStack.isEmpty());
-        frame.getBtnRedo().setEnabled(!redoStack.isEmpty());
-    }
+	private Point startPoint;
+	private int rectangleWidth;
+	private int rectangleHeight;
+	private int circleRadius;
+	private int hexagonRadius;
+	private int donutOuterRadius;
+	private int donutInnerRadius;
 
-    private void setTool(String tool) {
-        frame.setCurrentTool(tool);
-    }
+	public DrawingController(DrawingModel model, DrawingFrame frame) {
+		this.model = model;
+		this.frame = frame;
+		this.model.addPropertyChangeListener(frame);
 
-    private void refresh() {
-        frame.getView().repaint();
-    }
+		initDefaultUIState();
+		initListeners();
+		initMouseForwarding();
+	}
 
-    private void clearSelection() {
-        if (model.getSelectedShape() != null) {
-            model.getSelectedShape().setSelected(false);
-            model.setSelectedShape(null);
-        }
-    }
+	private void updateUndoRedoState() {
+		frame.getBtnUndo().setEnabled(!undoStack.isEmpty());
+		frame.getBtnRedo().setEnabled(!redoStack.isEmpty());
+	}
 
-    private void initDefaultUIState() {
-        frame.setColorControlsVisible(true);
-        setTool(null);
-        
-        frame.getBtnOuterColor().setBackground(globalOuterColor);
-        frame.getBtnInnerColor().setBackground(globalInnerColor);
-    }
+	private void setTool(String tool) {
+		frame.setCurrentTool(tool);
+	}
 
-    private void initMouseForwarding() {
-        DrawingView view = frame.getView();
-        view.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                handleMouseClick(e);
-            }
-        });
-    }
+	private void refresh() {
+		frame.getView().repaint();
+	}
 
-    private void initListeners() {
+	private void initDefaultUIState() {
+		frame.setColorControlsVisible(true);
+		setTool(null);
 
-        frame.getTglbtnPoint().addActionListener(e -> {
-            if (!frame.getTglbtnPoint().isSelected()) return;
-            setTool("Point");
-            startPoint = null;
-            pointColor = globalOuterColor;
-        });
+		frame.getBtnOuterColor().setBackground(globalOuterColor);
+		frame.getBtnInnerColor().setBackground(globalInnerColor);
+	}
 
-        frame.getTglbtnLine().addActionListener(e -> {
-            if (!frame.getTglbtnLine().isSelected()) return;
-            setTool("Line");
-            startPoint = null;
-            lineColor = globalOuterColor;
-        });
+	private void initMouseForwarding() {
+		DrawingView view = frame.getView();
+		view.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				handleMouseClick(e);
+			}
+		});
+	}
 
-        frame.getTglbtnRectangle().addActionListener(e -> {
-            if (!frame.getTglbtnRectangle().isSelected()) return;
+	private void initListeners() {
 
-            DrawingFrame.RectangleData data =
-                    frame.openRectangleDialog(globalOuterColor, globalInnerColor);
+		frame.getTglbtnPoint().addActionListener(e -> {
+			if (!frame.getTglbtnPoint().isSelected())
+				return;
 
-            if (data == null) {
-                frame.getTglbtnRectangle().setSelected(false);
-                return;
-            }
+			setTool("Point");
+			startPoint = null;
+		});
 
-            rectangleWidth  = data.width;
-            rectangleHeight = data.height;
-            
-            fillOuterColor  = data.outer;
-            fillInnerColor  = data.inner;
+		frame.getTglbtnLine().addActionListener(e -> {
+			if (!frame.getTglbtnLine().isSelected())
+				return;
+			setTool("Line");
+			startPoint = null;
+			
+		});
 
-            setTool("Rectangle");
-            startPoint = null;
-        });
+		frame.getTglbtnRectangle().addActionListener(e -> {
+			if (!frame.getTglbtnRectangle().isSelected())
+				return;
 
-        frame.getTglbtnCircle().addActionListener(e -> {
-            if (!frame.getTglbtnCircle().isSelected()) return;
+			DrawingFrame.RectangleData data = frame.openRectangleDialog(globalOuterColor, globalInnerColor);
 
-            DrawingFrame.CircleData data =
-                    frame.openCircleDialog(globalOuterColor, globalInnerColor);
+			if (data == null) {
+				frame.getTglbtnRectangle().setSelected(false);
+				return;
+			}
 
-            if (data == null) {
-                frame.getTglbtnCircle().setSelected(false);
-                return;
-            }
+			rectangleWidth = data.width;
+			rectangleHeight = data.height;
 
-            circleRadius   = data.radius;
-            fillOuterColor = data.outer;
-            fillInnerColor = data.inner;
+			fillOuterColor = data.outer;
+			fillInnerColor = data.inner;
 
-            setTool("Circle");
-            startPoint = null;
-        });
+			setTool("Rectangle");
+			startPoint = null;
+		});
 
-        frame.getTglbtnDonut().addActionListener(e -> {
-            if (!frame.getTglbtnDonut().isSelected()) return;
+		frame.getTglbtnCircle().addActionListener(e -> {
+			if (!frame.getTglbtnCircle().isSelected())
+				return;
 
-            DrawingFrame.DonutData data =
-                    frame.openDonutDialog(globalOuterColor, globalInnerColor);
+			DrawingFrame.CircleData data = frame.openCircleDialog(globalOuterColor, globalInnerColor);
 
-            if (data == null) {
-                frame.getTglbtnDonut().setSelected(false);
-                return;
-            }
+			if (data == null) {
+				frame.getTglbtnCircle().setSelected(false);
+				return;
+			}
 
-            donutOuterRadius = data.outerRadius;
-            donutInnerRadius = data.innerRadius;
-            fillOuterColor   = data.outer;
-            fillInnerColor   = data.inner;
+			circleRadius = data.radius;
+			fillOuterColor = data.outer;
+			fillInnerColor = data.inner;
 
-            setTool("Donut");
-            startPoint = null;
-        });
-        
-        frame.getTglbtnHexagon().addActionListener(e -> {
-            if (!frame.getTglbtnHexagon().isSelected()) return;
+			setTool("Circle");
+			startPoint = null;
+		});
 
-            DrawingFrame.HexagonData data = frame.openHexagonDialog(globalOuterColor, globalInnerColor);
+		frame.getTglbtnDonut().addActionListener(e -> {
+			if (!frame.getTglbtnDonut().isSelected())
+				return;
 
-            if (data == null) {
-                frame.getTglbtnHexagon().setSelected(false);
-                return;
-            }
+			DrawingFrame.DonutData data = frame.openDonutDialog(globalOuterColor, globalInnerColor);
 
-       
-            this.hexagonRadius = data.radius;
-            this.fillOuterColor = data.outer;
-            this.fillInnerColor = data.inner;
+			if (data == null) {
+				frame.getTglbtnDonut().setSelected(false);
+				return;
+			}
 
-            setTool("Hexagon");
-            startPoint = null;
-        });
+			donutOuterRadius = data.outerRadius;
+			donutInnerRadius = data.innerRadius;
+			fillOuterColor = data.outer;
+			fillInnerColor = data.inner;
 
-        frame.getTglbtnSelect().addActionListener(e -> {
-            if (!frame.getTglbtnSelect().isSelected()) return;
-            setTool("Select");
-            startPoint = null;
-        });
+			setTool("Donut");
+			startPoint = null;
+		});
 
-        frame.getBtnModify().addActionListener(e -> modifySelectedShape());
-        frame.getBtnDelete().addActionListener(e -> deleteSelectedShape());
-        
-        frame.getBtnOuterColor().addActionListener(e -> {
-            Color chosen = javax.swing.JColorChooser.showDialog(
-                    frame,
-                    "Choose outer color",
-                    globalOuterColor
-            );
-            if (chosen != null) {
-            	 globalOuterColor = chosen;
-                 frame.getBtnOuterColor().setBackground(chosen);
-            }
-        });
+		frame.getTglbtnHexagon().addActionListener(e -> {
+			if (!frame.getTglbtnHexagon().isSelected())
+				return;
 
-        frame.getBtnInnerColor().addActionListener(e -> {
-            Color chosen = javax.swing.JColorChooser.showDialog(
-                    frame,
-                    "Choose inner color",
-                    globalInnerColor
-            );
-            if (chosen != null) {
-            	globalInnerColor = chosen;
-                frame.getBtnInnerColor().setBackground(chosen);
-            }
-        });
- 
-        frame.getBtnUndo().addActionListener(e -> undo());
-        frame.getBtnRedo().addActionListener(e -> redo());
-        frame.getBtnToBack().addActionListener(e -> toBack());
-        frame.getBtnToFront().addActionListener(e -> toFront());
-        frame.getBtnBringToBack().addActionListener(e -> bringToBack());
-        frame.getBtnBringToFront().addActionListener(e -> bringToFront());
+			DrawingFrame.HexagonData data = frame.openHexagonDialog(globalOuterColor, globalInnerColor);
 
-    }
+			if (data == null) {
+				frame.getTglbtnHexagon().setSelected(false);
+				return;
+			}
 
-    public void handleMouseClick(MouseEvent e) {
+			this.hexagonRadius = data.radius;
+			this.fillOuterColor = data.outer;
+			this.fillInnerColor = data.inner;
 
-        String tool = frame.getCurrentTool();
+			setTool("Hexagon");
+			startPoint = null;
+		});
 
-        if (tool == null) {
-            frame.warning("Please select tool.");
-            return;
-        }
+		frame.getTglbtnSelect().addActionListener(e -> {
+			if (!frame.getTglbtnSelect().isSelected())
+				return;
+			setTool("Select");
+			startPoint = null;
+		});
 
-        if (tool.equals("Select")) {
-            selectShape(e.getX(), e.getY());
-        } else {
-            addShape(e.getX(), e.getY());
-        }
+		frame.getBtnOuterColor().addActionListener(e -> {
+			Color chosen = javax.swing.JColorChooser.showDialog(frame, "Choose outer color", globalOuterColor);
+			if (chosen != null) {
+				globalOuterColor = chosen;
+				frame.getBtnOuterColor().setBackground(chosen);
+			}
+		});
 
-        refresh();
-    }
+		frame.getBtnInnerColor().addActionListener(e -> {
+			Color chosen = javax.swing.JColorChooser.showDialog(frame, "Choose inner color", globalInnerColor);
+			if (chosen != null) {
+				globalInnerColor = chosen;
+				frame.getBtnInnerColor().setBackground(chosen);
+			}
+		});
 
-    private void addShape(int x, int y) {
-    	
-    	Shape shapeToAdd = null;
-    	
-        switch (frame.getCurrentTool()) {
-            case "Point":
-                shapeToAdd = new Point(x, y, globalOuterColor);
-                break;
+	}
 
-            case "Line":
-                if (startPoint == null) {
-                    startPoint = new Point(x, y);
-                    return;
-                } else {
-                    shapeToAdd = new Line(startPoint, new Point(x, y), globalOuterColor);
-                    startPoint = null;
-                }
-                break;
+	public void handleMouseClick(MouseEvent e) {
 
-            case "Rectangle":
-                shapeToAdd = new Rectangle(new Point(x, y), rectangleWidth, rectangleHeight,
-                        fillOuterColor, fillInnerColor);
-                break;
+		String tool = frame.getCurrentTool();
 
-            case "Circle":
-                shapeToAdd = new Circle(new Point(x, y), circleRadius, fillOuterColor, fillInnerColor);
-                break;
+		if (tool == null) {
+			frame.warning("Please select tool.");
+			return;
+		}
 
-            case "Donut":
-                shapeToAdd = new Donut(new Point(x, y), donutOuterRadius, donutInnerRadius,
-                        fillOuterColor, fillInnerColor);
-                break;
-              
-            case "Hexagon":
-                shapeToAdd = new Geometry.HexagonAdapter(new Point(x, y), hexagonRadius, fillOuterColor, fillInnerColor);
-                break;
+		if (tool.equals("Select")) {
+			selectShape(e.getX(), e.getY());
 
-            default:
-                break;
-        }
-        
-        if (shapeToAdd != null) {
-            command.AddShapeCmd cmd = new command.AddShapeCmd(model, shapeToAdd);
-            executeCommand(cmd);
-        }
-    }
+			return;
+		}
+		addShape(e.getX(), e.getY());
+		refresh();
+	}
 
-    private void selectShape(int x, int y) {
-    	Shape shapeToSelect = null;
-        for (int i = model.size() - 1; i >= 0; i--) {
-            if (model.get(i).contains(x, y)) { shapeToSelect = model.get(i); break; }
-        }
-        
-        if (shapeToSelect == null) {
-            for (int i = 0; i < model.size(); i++) model.get(i).setSelected(false);
-            model.setSelectedShape(null);
-            frame.getLogArea().append("Deselected all shapes\n");
-        } else {
-            boolean shouldBeSel = !shapeToSelect.isSelected();
-            shapeToSelect.setSelected(shouldBeSel);
-            if (shouldBeSel) {
-                model.setSelectedShape(shapeToSelect);
-                frame.getLogArea().append("Selected: " + shapeToSelect.toString() + "\n");
-            } else {
-                model.setSelectedShape(null);
-                frame.getLogArea().append("Deselected: " + shapeToSelect.toString() + "\n");
-            }
-        }
-        updateState(); 
-        refresh();
-    }
+	private void addShape(int x, int y) {
 
-    public void deleteSelectedShape() {
-  
-    	Shape selected = model.getSelectedShape();
-    	
-        if (selected == null) {
-            frame.warning("No shape selected for deletion.");
-            return;
-        }
+		Shape shapeToAdd = null;
 
-        if (frame.confirm("Are you sure?")) {
-            command.RemoveShapeCmd cmd = new command.RemoveShapeCmd(model, selected);
-            executeCommand(cmd);
-            clearSelection();
-            refresh();
-        }
-    }
+		switch (frame.getCurrentTool()) {
+		case "Point":
+			shapeToAdd = new Point(x, y, globalOuterColor);
+			break;
 
-    public void modifySelectedShape() {
-        Shape selected = model.getSelectedShape();
+		case "Line":
+			if (startPoint == null) {
+				startPoint = new Point(x, y);
+				return;
+			} else {
+				shapeToAdd = new Line(startPoint, new Point(x, y), globalOuterColor);
+				startPoint = null;
+			}
+			break;
 
-        if (selected == null) {
-            frame.warning("No shape selected for modification.");
-            return;
-        }
+		case "Rectangle":
+			shapeToAdd = new Rectangle(new Point(x, y), rectangleWidth, rectangleHeight, fillOuterColor,
+					fillInnerColor);
+			break;
 
-        // DONUT
-        if (selected instanceof Donut) {
-            Donut oldDonut = (Donut) selected;
-            DrawingFrame.DonutEditData data = frame.openDonutEditDialog(oldDonut);
-            if (data != null) {
-                Donut newState = new Donut(new Point(data.x, data.y), data.outerRadius, data.innerRadius, data.outer, data.inner);
-                UpdateDonutCmd cmd = new UpdateDonutCmd(oldDonut, newState);
-                executeCommand(cmd);
-            }
-        } 
-        // CIRCLE 
-        else if (selected instanceof Circle) {
-            Circle oldCircle = (Circle) selected;
-            DrawingFrame.CircleEditData data = frame.openCircleEditDialog(oldCircle);
-            if (data != null) {
-                Circle newState = new Circle(new Point(data.x, data.y), data.radius, data.outer, data.inner);
-                UpdateCircleCmd cmd = new UpdateCircleCmd(oldCircle, newState);
-                executeCommand(cmd);
-            }
-        } 
-        // POINT
-        else if (selected instanceof Point) {
-            Point oldPoint = (Point) selected;
-            DrawingFrame.PointEditData data = frame.openPointEditDialog(oldPoint);
-            if (data != null) {
-                Point newState = new Point(data.x, data.y, data.outer);
-                UpdatePointCmd cmd = new UpdatePointCmd(oldPoint, newState);
-                executeCommand(cmd);
-            }
-        } 
-        // LINE
-        else if (selected instanceof Line) {
-            Line oldLine = (Line) selected;
-            DrawingFrame.LineEditData data = frame.openLineEditDialog(oldLine);
-            if (data != null) {
-                Line newState = new Line(new Point(data.x1, data.y1), new Point(data.x2, data.y2), data.outer);
-                UpdateLineCmd cmd = new UpdateLineCmd(oldLine, newState);
-                executeCommand(cmd);
-            }
-        } 
-        // RECTANGLE
-        else if (selected instanceof Rectangle) {
-            Rectangle oldRect = (Rectangle) selected;
-            DrawingFrame.RectangleEditData data = frame.openRectangleEditDialog(oldRect);
-            if (data != null) {
-                Rectangle newState = new Rectangle(new Point(data.x, data.y), data.width, data.height, data.outer, data.inner);
-                UpdateRectangleCmd cmd = new UpdateRectangleCmd(oldRect, newState);
-                executeCommand(cmd);
-            }
-        }
-        //HEKSAGON
-        else if (selected instanceof Geometry.HexagonAdapter) {
-            Geometry.HexagonAdapter oldHex = (Geometry.HexagonAdapter) selected;
-            DrawingFrame.HexagonEditData data = frame.openHexagonEditDialog(oldHex);
-            if (data != null) {
-                Geometry.HexagonAdapter newState = new Geometry.HexagonAdapter(new Point(data.x, data.y), data.radius, data.outer, data.inner);
-                command.UpdateHexagonCmd cmd = new command.UpdateHexagonCmd(oldHex, newState);
-                executeCommand(cmd);
-            }
-        }
-        clearSelection();
-        refresh();
-    }
-    
-    private void executeCommand(Command cmd) {
-        cmd.execute();
-        undoStack.push(cmd);
-        redoStack.clear();
-        
-        frame.getLogArea().append("Executed: " + cmd.toString() + "\n");
-        
-        frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
-             
-        updateState();
-        refresh();
-    }
-    public void undo() {
-        if (!undoStack.isEmpty()) {
-            command.Command cmd = undoStack.pop();
-            cmd.unexecute();
-            redoStack.push(cmd);
-            
-            frame.getLogArea().append("Undo: " + cmd.toString() + "\n");
-            frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
-            
-            updateState();
-            refresh();
-        }
-    }
+		case "Circle":
+			shapeToAdd = new Circle(new Point(x, y), circleRadius, fillOuterColor, fillInnerColor);
+			break;
 
-    public void redo() {
-        if (!redoStack.isEmpty()) {
-            command.Command cmd = redoStack.pop();
-            cmd.execute();
-            undoStack.push(cmd);
-            
-            frame.getLogArea().append("Redo: " + cmd.toString() + "\n");
-            frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
-            
-            updateState();
-            refresh();
-        }
-    }
-    public void toFront() {
-        Shape selected = model.getSelectedShape();
-        if (selected != null) {
-            int index = model.getShapes().indexOf(selected);
-            if (index < model.size() - 1) {
-                executeCommand(new command.ToFrontCmd(model, selected));
-            } else {
-                frame.warning("Shape is already at the top.");
-            }
-        } else {
-            frame.warning("Please select a shape first.");
-        }
-    }
+		case "Donut":
+			shapeToAdd = new Donut(new Point(x, y), donutOuterRadius, donutInnerRadius, fillOuterColor, fillInnerColor);
+			break;
 
-    public void toBack() {
-        Shape selected = model.getSelectedShape();
-        if (selected != null) {
-            int index = model.getShapes().indexOf(selected);
-            if (index > 0) {
-                executeCommand(new command.ToBackCmd(model, selected));
-            } else {
-                frame.warning("Shape is already at the bottom.");
-            }
-        } else {
-            frame.warning("Please select a shape first.");
-        }
-    }
+		case "Hexagon":
+			shapeToAdd = new Geometry.HexagonAdapter(new Point(x, y), hexagonRadius, fillOuterColor, fillInnerColor);
+			break;
 
-    public void bringToFront() {
-        Shape selected = model.getSelectedShape();
-        if (selected != null) {
-            executeCommand(new command.BringToFrontCmd(model, selected));
-        } else {
-            frame.warning("Please select a shape first.");
-        }
-    }
+		default:
+			break;
+		}
 
-    public void bringToBack() {
-        Shape selected = model.getSelectedShape();
-        if (selected != null) {
-            executeCommand(new command.BringToBackCmd(model, selected));
-        } else {
-            frame.warning("Please select a shape first.");
-        }
-    }
-   
+		if (shapeToAdd != null) {
+			command.AddShapeCmd cmd = new command.AddShapeCmd(model, shapeToAdd);
+			executeCommand(cmd);
+		}
+	}
+
+	private void selectShape(int x, int y) {
+		Shape hit = null;
+
+		for (int i = model.size() - 1; i >= 0; i--) {
+			Shape s = model.get(i);
+			if (s.contains(x, y)) {
+				hit = s;
+				break;
+			}
+		}
+
+		if (hit != null) {
+			command.SelectShapeCmd cmd = new command.SelectShapeCmd(hit, !hit.isSelected());
+			executeCommand(cmd);
+
+			if (model.getSelectedCount() > 1) {
+				frame.getLogArea()
+						.append("Multiple shapes selected. Z-order actions enabled for single selection only.\n");
+			}
+		} else {
+			if (model.getSelectedCount() > 0) {
+				java.util.List<Shape> toDeselect = new java.util.ArrayList<>();
+				for (Shape s : model.getShapes()) {
+					if (s.isSelected())
+						toDeselect.add(s);
+				}
+
+				for (Shape s : toDeselect) {
+					command.SelectShapeCmd cmd = new command.SelectShapeCmd(s, false);
+					executeCommand(cmd);
+				}
+				frame.getLogArea().append("Selection cleared\n");
+			}
+		}
+
+		model.notifyObservers();
+		refresh();
+	}
+
+	public void deleteSelectedShape() {
+
+		if (frame.confirm("Are you sure?")) {
+
+			for (int i = model.getShapes().size() - 1; i >= 0; i--) {
+				Shape s = model.get(i);
+				if (s.isSelected()) {
+					command.RemoveShapeCmd cmd = new command.RemoveShapeCmd(model, s);
+					executeCommand(cmd);
+				}
+			}
+		}
+	}
+
+	public void modifySelectedShape() {
+		Shape selected = model.getSingleSelected();
+
+		if (selected == null) {
+			frame.warning("No shape selected for modification.");
+			return;
+		}
+
+		// DONUT
+		if (selected instanceof Donut) {
+			Donut oldDonut = (Donut) selected;
+			DrawingFrame.DonutEditData data = frame.openDonutEditDialog(oldDonut);
+			if (data != null) {
+				Donut newState = new Donut(new Point(data.x, data.y), data.outerRadius, data.innerRadius, data.outer,
+						data.inner);
+				newState.setSelected(true);
+				UpdateDonutCmd cmd = new UpdateDonutCmd(oldDonut, newState);
+				executeCommand(cmd);
+			}
+		}
+		// CIRCLE
+		else if (selected instanceof Circle) {
+			Circle oldCircle = (Circle) selected;
+			DrawingFrame.CircleEditData data = frame.openCircleEditDialog(oldCircle);
+			if (data != null) {
+				Circle newState = new Circle(new Point(data.x, data.y), data.radius, data.outer, data.inner);
+				newState.setSelected(true);
+				UpdateCircleCmd cmd = new UpdateCircleCmd(oldCircle, newState);
+				executeCommand(cmd);
+			}
+		}
+		// POINT
+		else if (selected instanceof Point) {
+			Point oldPoint = (Point) selected;
+			DrawingFrame.PointEditData data = frame.openPointEditDialog(oldPoint);
+			if (data != null) {
+				Point newState = new Point(data.x, data.y, data.outer);
+				newState.setSelected(true);
+				UpdatePointCmd cmd = new UpdatePointCmd(oldPoint, newState);
+				executeCommand(cmd);
+			}
+		}
+		// LINE
+		else if (selected instanceof Line) {
+			Line oldLine = (Line) selected;
+			DrawingFrame.LineEditData data = frame.openLineEditDialog(oldLine);
+			if (data != null) {
+				Line newState = new Line(new Point(data.x1, data.y1), new Point(data.x2, data.y2), data.outer);
+				newState.setSelected(true);
+				UpdateLineCmd cmd = new UpdateLineCmd(oldLine, newState);
+				executeCommand(cmd);
+			}
+		}
+		// RECTANGLE
+		else if (selected instanceof Rectangle) {
+			Rectangle oldRect = (Rectangle) selected;
+			DrawingFrame.RectangleEditData data = frame.openRectangleEditDialog(oldRect);
+			if (data != null) {
+				Rectangle newState = new Rectangle(new Point(data.x, data.y), data.width, data.height, data.outer,
+						data.inner);
+				newState.setSelected(true);
+				UpdateRectangleCmd cmd = new UpdateRectangleCmd(oldRect, newState);
+				executeCommand(cmd);
+			}
+		}
+		// HEKSAGON
+		else if (selected instanceof Geometry.HexagonAdapter) {
+			Geometry.HexagonAdapter oldHex = (Geometry.HexagonAdapter) selected;
+			DrawingFrame.HexagonEditData data = frame.openHexagonEditDialog(oldHex);
+			if (data != null) {
+				Geometry.HexagonAdapter newState = new Geometry.HexagonAdapter(new Point(data.x, data.y), data.radius,
+						data.outer, data.inner);
+				newState.setSelected(true);
+				command.UpdateHexagonCmd cmd = new command.UpdateHexagonCmd(oldHex, newState);
+				executeCommand(cmd);
+			}
+		}
+		refresh();
+	}
+
+	private void executeCommand(Command cmd) {
+		cmd.execute();
+		undoStack.push(cmd);
+		redoStack.clear();
+
+		frame.getLogArea().append("Executed: " + cmd.toString() + "\n");
+		frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
+
+		model.notifyObservers();
+		updateUndoRedoState();
+		refresh();
+	}
+
+	public void undo() {
+		if (!undoStack.isEmpty()) {
+			command.Command cmd = undoStack.pop();
+			cmd.unexecute();
+			redoStack.push(cmd);
+
+			frame.getLogArea().append("Undo: " + cmd.toString() + "\n");
+			frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
+
+			model.notifyObservers();
+			updateUndoRedoState();
+			refresh();
+		}
+	}
+
+	public void redo() {
+		if (!redoStack.isEmpty()) {
+			command.Command cmd = redoStack.pop();
+			cmd.execute();
+			undoStack.push(cmd);
+
+			frame.getLogArea().append("Redo: " + cmd.toString() + "\n");
+			frame.getLogArea().setCaretPosition(frame.getLogArea().getDocument().getLength());
+
+			model.notifyObservers();
+			updateUndoRedoState();
+			refresh();
+		}
+	}
+
+	public void toFront() {
+		Shape selected = model.getSingleSelected();
+		if (selected != null) {
+			executeCommand(new command.ToFrontCmd(model, selected));
+		}
+	}
+
+	public void toBack() {
+		Shape selected = model.getSingleSelected();
+		if (selected != null) {
+			executeCommand(new command.ToBackCmd(model, selected));
+		}
+	}
+
+	public void bringToFront() {
+		Shape selected = model.getSingleSelected();
+		if (selected != null) {
+			executeCommand(new command.BringToFrontCmd(model, selected));
+		}
+	}
+
+	public void bringToBack() {
+		Shape selected = model.getSingleSelected();
+		if (selected != null) {
+			executeCommand(new command.BringToBackCmd(model, selected));
+		}
+	}
 }

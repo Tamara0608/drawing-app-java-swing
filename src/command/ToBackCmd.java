@@ -10,6 +10,7 @@ public class ToBackCmd implements Command {
 	private DrawingModel model;
     private Shape shape;
     private int oldIndex;
+    
 
     public ToBackCmd(DrawingModel model, Shape shape) {
         this.model = model;
@@ -27,10 +28,8 @@ public class ToBackCmd implements Command {
 
     @Override
     public void unexecute() {
-        int currentIndex = model.getShapes().indexOf(shape);
-    
-        if (currentIndex < model.getShapes().size() - 1) {
-            Collections.swap(model.getShapes(), currentIndex, currentIndex + 1);
+        if (oldIndex > 0) {
+            Collections.swap(model.getShapes(), oldIndex - 1, oldIndex);
         }
     }
 

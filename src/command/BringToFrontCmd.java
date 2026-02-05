@@ -16,15 +16,19 @@ public class BringToFrontCmd implements Command {
 
 	    @Override
 	    public void execute() {
-	        oldIndex = model.getShapes().indexOf(shape);
-	        model.getShapes().remove(shape);
-	        model.getShapes().add(shape); 
+	    	oldIndex = model.getShapes().indexOf(shape);
+	        if (oldIndex < model.getShapes().size() - 1) {
+	            model.getShapes().remove(shape);
+	            model.getShapes().add(shape);
+	        }
 	    }
 
 	    @Override
 	    public void unexecute() {
-	        model.getShapes().remove(shape);
-	        model.getShapes().add(oldIndex, shape); 
+	        if (oldIndex < model.getShapes().size()) {
+	            model.getShapes().remove(shape);
+	            model.getShapes().add(oldIndex, shape);
+	        }
 	    }
 
 	    @Override

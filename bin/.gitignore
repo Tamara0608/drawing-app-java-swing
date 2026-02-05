@@ -1,4 +1,6 @@
-/controller/
-/Geometry/
-/model/
 /view/
+/controller/
+/model/
+/command/
+/Geometry/
+/app/

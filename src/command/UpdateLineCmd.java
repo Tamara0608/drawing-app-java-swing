@@ -1,7 +1,6 @@
 package command;
 
 import Geometry.Line;
-import Geometry.Point;
 
 public class UpdateLineCmd implements Command {
 
@@ -18,17 +17,29 @@ public class UpdateLineCmd implements Command {
 	public void execute() {
 		
 		tempState = oldState.clone(); 
+		
+		oldState.getStartPoint().setX(newState.getStartPoint().getX());
+        oldState.getStartPoint().setY(newState.getStartPoint().getY());
+        oldState.getStartPoint().setColor(newState.getStartPoint().getColor());
+        
+        oldState.getEndPoint().setX(newState.getEndPoint().getX());
+        oldState.getEndPoint().setY(newState.getEndPoint().getY());
+        oldState.getEndPoint().setColor(newState.getEndPoint().getColor());
 
-        oldState.setStartPoint(newState.getStartPoint().clone());
-        oldState.setEndPoint(newState.getEndPoint().clone());
         oldState.setColor(newState.getColor());
 	}
 
 	@Override
 	public void unexecute() {
 		
-		oldState.setStartPoint(tempState.getStartPoint().clone());
-        oldState.setEndPoint(tempState.getEndPoint().clone());
+		oldState.getStartPoint().setX(tempState.getStartPoint().getX());
+        oldState.getStartPoint().setY(tempState.getStartPoint().getY());
+        oldState.getStartPoint().setColor(tempState.getStartPoint().getColor());
+        
+        oldState.getEndPoint().setX(tempState.getEndPoint().getX());
+        oldState.getEndPoint().setY(tempState.getEndPoint().getY());
+        oldState.getEndPoint().setColor(tempState.getEndPoint().getColor());
+
         oldState.setColor(tempState.getColor());
 	}
 	@Override

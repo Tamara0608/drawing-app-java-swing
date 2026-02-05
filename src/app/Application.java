@@ -15,6 +15,7 @@ public class Application {
     	frame.setView(view);              
 
     	DrawingController controller = new DrawingController(model, frame);
+    	frame.setController(controller);
 
     	frame.setVisible(true);
 

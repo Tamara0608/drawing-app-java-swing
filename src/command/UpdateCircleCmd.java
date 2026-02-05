@@ -1,7 +1,7 @@
 package command;
 
 import Geometry.Circle;
-import Geometry.Point;
+
 
 public class UpdateCircleCmd implements Command {
 
@@ -21,15 +21,25 @@ public class UpdateCircleCmd implements Command {
 		
 		oldState.getCenter().setX(newState.getCenter().getX());
 		oldState.getCenter().setY(newState.getCenter().getY());
+		oldState.getCenter().setColor(newState.getCenter().getColor());
+		oldState.getCenter().setSelected(newState.getCenter().isSelected());
+
 		oldState.setRadius(newState.getRadius());
 		oldState.setColor(newState.getColor());
-		oldState.setInnerColor(newState.getInnerColor());
+		oldState.setInnerColor(newState.getInnerColor());	
+	    oldState.setSelected(newState.isSelected());
+	    
 	}
 
 	@Override
 	public void unexecute() {
 		
-		oldState.setCenter(tempState.getCenter().clone()); 
+		oldState.getCenter().setX(tempState.getCenter().getX());
+        oldState.getCenter().setY(tempState.getCenter().getY());
+        oldState.getCenter().setColor(tempState.getCenter().getColor());
+        oldState.getCenter().setSelected(tempState.getCenter().isSelected());
+		
+		oldState.setSelected(tempState.isSelected());
 	    oldState.setRadius(tempState.getRadius());
 	    oldState.setColor(tempState.getColor());
 	    oldState.setInnerColor(tempState.getInnerColor());

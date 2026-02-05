@@ -17,12 +17,14 @@ public class AddShapeCmd implements Command {
     @Override
     public void execute() {
         model.add(shape);
+        
     }
 
     @Override
     public void unexecute() {
         
         model.remove(shape);
+      
     }
     
     @Override

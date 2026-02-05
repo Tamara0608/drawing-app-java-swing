@@ -8,6 +8,8 @@ public class Circle extends Shape {
 	private int radius;
 
 	public Circle() {
+		
+		  this.center = new Point();
 	}
 
 	public Circle(Point center, int radius) {
@@ -132,15 +134,17 @@ public class Circle extends Shape {
 	    
 	    Circle clone = new Circle();
 	   
-	    if (this.getCenter() != null) {
-	        clone.setCenter(this.getCenter().clone());
-	    }
+	    clone.getCenter().setX(this.getCenter().getX());
+	    clone.getCenter().setY(this.getCenter().getY());
+	    clone.getCenter().setColor(this.getCenter().getColor());
+	    clone.getCenter().setSelected(this.getCenter().isSelected());
 	    
 	    clone.setRadius(this.getRadius());
 	    clone.setColor(this.getColor());
 	    clone.setInnerColor(this.getInnerColor());
 	    clone.setSelected(this.isSelected());
-	    
+
 	    return clone;
 	}
+	
 }

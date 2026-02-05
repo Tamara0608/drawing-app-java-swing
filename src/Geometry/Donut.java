@@ -139,10 +139,10 @@ public class Donut extends Circle {
 	public Donut clone() {
 	    Donut clone = new Donut();
 	    
-	    // Kloniramo centar
-	    if (this.getCenter() != null) {
-	        clone.setCenter(this.getCenter().clone());
-	    }
+	    clone.getCenter().setX(this.getCenter().getX());
+	    clone.getCenter().setY(this.getCenter().getY());
+	    clone.getCenter().setColor(this.getCenter().getColor());
+	    clone.getCenter().setSelected(this.getCenter().isSelected());
 	    
 	    clone.setRadius(this.getRadius());      // Spoljašnji r
 	    clone.setInnerRadius(this.getInnerRadius()); // Unutrašnji r

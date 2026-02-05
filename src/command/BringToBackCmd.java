@@ -16,18 +16,20 @@ public class BringToBackCmd implements Command{
 
     @Override
     public void execute() {
-        oldIndex = model.getShapes().indexOf(shape);
-        model.getShapes().remove(shape);
-        model.getShapes().add(0, shape); 
+    	oldIndex = model.getShapes().indexOf(shape);
+        if (oldIndex > 0) {
+            model.getShapes().remove(shape);
+            model.getShapes().add(0, shape); 
+        }
     }
 
     @Override
     public void unexecute() {
-      
-        model.getShapes().remove(shape);
-        model.getShapes().add(oldIndex, shape);
+        if (oldIndex > 0) {
+            model.getShapes().remove(shape);
+            model.getShapes().add(oldIndex, shape);
+        }
     }
-
     @Override
     public String toString() {
         return "Brought to back (bottom): " + shape.toString();

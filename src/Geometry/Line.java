@@ -3,12 +3,14 @@ package Geometry;
 import java.awt.Color;
 import java.awt.Graphics;
 
-
 public class Line extends Shape {
 	private Point startPoint;
 	private Point endPoint;
 
 	public Line() {
+		
+	    this.startPoint = new Point();
+	    this.endPoint = new Point();
 	}
 
 	public Line(Point startPoint, Point endPoint) {
@@ -21,6 +23,7 @@ public class Line extends Shape {
 		this.endPoint = endPoint;
 		this.selected = selected;
 	}
+
 	public Line(Point startPoint, Point endPoint, Color color) {
 		this(startPoint, endPoint);
 		setColor(color);
@@ -53,21 +56,19 @@ public class Line extends Shape {
 	@Override
 	public void draw(Graphics g) {
 		g.setColor(color);
-		g.drawLine(startPoint.getX(), startPoint.getY(),
-				endPoint.getX(), endPoint.getY());
-		
-		if(isSelected()) {
+		g.drawLine(startPoint.getX(), startPoint.getY(), endPoint.getX(), endPoint.getY());
+
+		if (isSelected()) {
 			g.setColor(Color.BLUE);
-			g.drawRect(startPoint.getX()-2, startPoint.getY()-2, 4, 4);
-			g.drawRect(endPoint.getX()-2, endPoint.getY()-2, 4, 4);
-			g.setColor(Color.black);}
+			g.drawRect(startPoint.getX() - 2, startPoint.getY() - 2, 4, 4);
+			g.drawRect(endPoint.getX() - 2, endPoint.getY() - 2, 4, 4);
+			g.setColor(Color.black);
+		}
 	}
-	
 
 	public Point getStartPoint() {
 		return startPoint;
 	}
-	
 
 	public void setStartPoint(Point startPoint) {
 		this.startPoint = startPoint;
@@ -98,26 +99,30 @@ public class Line extends Shape {
 
 	@Override
 	public int compareTo(Object obj) {
-		if(obj instanceof Line) {
-			Line shapeToCompare = (Line)obj;
-			return (int)(this.length() - shapeToCompare.length());
-	}
+		if (obj instanceof Line) {
+			Line shapeToCompare = (Line) obj;
+			return (int) (this.length() - shapeToCompare.length());
+		}
 		return 0;
-}
+	}
+	
 	@Override
 	public Line clone() {
-	    Line clone = new Line();
-	    
-	    if (this.getStartPoint() != null) {
-	        clone.setStartPoint(this.getStartPoint().clone());
-	    }
-	    if (this.getEndPoint() != null) {
-	        clone.setEndPoint(this.getEndPoint().clone());
-	    }
-	    
-	    clone.setColor(this.getColor());
-	    clone.setSelected(this.isSelected());
-	    
-	    return clone;
+		Line copy = new Line();
+
+		copy.getStartPoint().setX(this.getStartPoint().getX());
+		copy.getStartPoint().setY(this.getStartPoint().getY());
+		copy.getStartPoint().setColor(this.getStartPoint().getColor());
+		copy.getStartPoint().setSelected(this.getStartPoint().isSelected());
+
+		copy.getEndPoint().setX(this.getEndPoint().getX());
+		copy.getEndPoint().setY(this.getEndPoint().getY());
+		copy.getEndPoint().setColor(this.getEndPoint().getColor());
+		copy.getEndPoint().setSelected(this.getEndPoint().isSelected());
+
+		copy.setColor(this.getColor());
+		copy.setSelected(this.isSelected());
+
+		return copy;
 	}
 }

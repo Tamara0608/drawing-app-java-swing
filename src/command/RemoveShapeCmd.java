@@ -7,6 +7,7 @@ public class RemoveShapeCmd implements Command {
 	
 	private DrawingModel model;
     private Shape shape;
+    private int oldIndex = -1;
 
     public RemoveShapeCmd(DrawingModel model, Shape shape) {
         this.model = model;
@@ -15,12 +16,16 @@ public class RemoveShapeCmd implements Command {
 
     @Override
     public void execute() {
-        model.remove(shape);
-    }
+    	  oldIndex = model.getShapes().indexOf(shape);
+          if (oldIndex == -1) return;
 
+          model.getShapes().remove(oldIndex);
+      }
     @Override
     public void unexecute() {
-        model.add(shape);
+    	 if (oldIndex == -1) return;
+         int idx = Math.max(0, Math.min(oldIndex, model.getShapes().size()));
+         model.getShapes().add(idx, shape);
     }
     
     @Override

@@ -189,25 +189,35 @@ public class DlgCircle extends JDialog {
 				JButton okButton = new JButton("OK");
 				okButton.addActionListener(new ActionListener() {
 					public void actionPerformed(ActionEvent e) {
-						if (txtX.getText().isEmpty() || txtY.getText().isEmpty() || txtRadius.getText().isEmpty()) {
-							JOptionPane.showMessageDialog(null, "Please enter all values", "Warning",
-									JOptionPane.WARNING_MESSAGE);
-						} else {
-							try {
-								int x = Integer.parseInt(txtX.getText());
-								int y = Integer.parseInt(txtY.getText());
-								int radius = Integer.parseInt(txtRadius.getText());
 
-								// If parsing is successful, proceed with further logic
-								confirm = true;
-								setVisible(false);
-							} catch (NumberFormatException e1) {
-								JOptionPane.showMessageDialog(null, "Please enter valid integers", "Warning",
-										JOptionPane.WARNING_MESSAGE);
-							}
+						String rTxt = txtRadius.getText().trim();
+
+						if (rTxt.isEmpty()) {
+							JOptionPane.showMessageDialog(DlgCircle.this, "Please enter radius.", "Warning",
+									JOptionPane.WARNING_MESSAGE);
+							return;
 						}
+
+						int radius;
+						try {
+							radius = Integer.parseInt(rTxt);
+						} catch (NumberFormatException ex) {
+							JOptionPane.showMessageDialog(DlgCircle.this, "Radius must be a valid integer.", "Warning",
+									JOptionPane.WARNING_MESSAGE);
+							return;
+						}
+
+						if (radius <= 0) {
+							JOptionPane.showMessageDialog(DlgCircle.this, "Radius must be > 0.", "Warning",
+									JOptionPane.WARNING_MESSAGE);
+							return;
+						}
+
+						confirm = true;
+						setVisible(false);
 					}
 				});
+
 				okButton.setActionCommand("OK");
 				buttonPane.add(okButton);
 				getRootPane().setDefaultButton(okButton);
