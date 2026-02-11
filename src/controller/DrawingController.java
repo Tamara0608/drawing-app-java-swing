@@ -777,7 +777,7 @@ public class DrawingController {
 
 				Object[] options = { "Next", "Stop Replay" };
 				int choice = javax.swing.JOptionPane.showOptionDialog(frame,
-						"Korak " + (i + 1) + " od " + lines.size() + ":\n" + line, "Log Replay",
+						"Step " + (i + 1) + " of " + lines.size() + ":\n" + line, "Log Replay",
 						javax.swing.JOptionPane.DEFAULT_OPTION, javax.swing.JOptionPane.INFORMATION_MESSAGE, null,
 						options, options[0]);
 
@@ -792,7 +792,7 @@ public class DrawingController {
 				frame.getView().paintImmediately(0, 0, frame.getView().getWidth(), frame.getView().getHeight());
 			}
 
-			javax.swing.JOptionPane.showMessageDialog(frame, "Replay završen!");
+			javax.swing.JOptionPane.showMessageDialog(frame, "Replay finished!");
 			
 			setTool("Select");
 			frame.getTglbtnSelect().setSelected(true);
@@ -800,7 +800,7 @@ public class DrawingController {
 
 		} catch (Exception ex) {
 			ex.printStackTrace();
-			frame.warning("Greška pri učitavanju loga: " + ex.getMessage());
+			frame.warning("Error while loading log: " + ex.getMessage());
 		}
 	}
 
