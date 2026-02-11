@@ -4,9 +4,9 @@ import Geometry.HexagonAdapter;
 
 public class UpdateHexagonCmd implements Command {
 
-	private HexagonAdapter oldState;   
-	private HexagonAdapter newState;   
-	private HexagonAdapter tempState; 
+	private HexagonAdapter oldState;
+	private HexagonAdapter newState;
+	private HexagonAdapter tempState = new HexagonAdapter();
 
 	public UpdateHexagonCmd(HexagonAdapter oldState, HexagonAdapter newState) {
 		this.oldState = oldState;
@@ -15,28 +15,23 @@ public class UpdateHexagonCmd implements Command {
 
 	@Override
 	public void execute() {
-		
-		tempState = (HexagonAdapter) oldState.clone();
-		
-		oldState.setX(newState.getX());
-		oldState.setY(newState.getY());
-		oldState.setRadius(newState.getRadius());
-		oldState.setColor(newState.getColor());
-		oldState.setInnerColor(newState.getInnerColor());
+
+		tempState.clone(oldState);
+		oldState.clone(newState);
+
 	}
 
 	@Override
 	public void unexecute() {
-	
-		oldState.setX(tempState.getX());
-		oldState.setY(tempState.getY());
-		oldState.setRadius(tempState.getRadius());
-		oldState.setColor(tempState.getColor());
-		oldState.setInnerColor(tempState.getInnerColor());
+
+		oldState.clone(tempState);
+
 	}
-	
+
 	@Override
 	public String toString() {
-		return "Updated: " + tempState.toString() + " -> " + newState.toString();
+		return "OP:UPDATE" + " | TYPE:HEXAGON" + " | ID:" + LogFmt.id(tempState) + " | OLD_DATA:"
+				+ LogFmt.data(tempState) + " | NEW_DATA:" + LogFmt.data(newState) + " | DRAW:" + LogFmt.draw(newState);
 	}
+
 }

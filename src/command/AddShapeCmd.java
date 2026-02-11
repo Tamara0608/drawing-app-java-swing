@@ -29,7 +29,10 @@ public class AddShapeCmd implements Command {
     
     @Override
     public String toString() {
-        return "Added: " + shape.toString();
+        return "OP:ADD | TYPE:" + LogFmt.kind(shape) + 
+               " | ID:" + LogFmt.id(shape) + 
+               " | DATA:" + LogFmt.data(shape) + 
+               " | DRAW:" + LogFmt.draw(shape);
     }
 }
 

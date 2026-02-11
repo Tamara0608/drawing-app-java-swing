@@ -129,22 +129,19 @@ public class Circle extends Shape {
 		return 0;
 	}
 	
-	@Override
-	public Circle clone() {
-	    
-	    Circle clone = new Circle();
+	public Circle clone(Circle clone) {
 	   
-	    clone.getCenter().setX(this.getCenter().getX());
-	    clone.getCenter().setY(this.getCenter().getY());
-	    clone.getCenter().setColor(this.getCenter().getColor());
-	    clone.getCenter().setSelected(this.getCenter().isSelected());
+	    this.getCenter().setX(clone.getCenter().getX());
+	    this.getCenter().setY(clone.getCenter().getY());
+	    this.getCenter().setColor(clone.getCenter().getColor());
+	    this.getCenter().setSelected(clone.getCenter().isSelected());
 	    
-	    clone.setRadius(this.getRadius());
-	    clone.setColor(this.getColor());
-	    clone.setInnerColor(this.getInnerColor());
-	    clone.setSelected(this.isSelected());
+	    this.setRadius(clone.getRadius());
+	    this.setColor(clone.getColor());
+	    this.setInnerColor(clone.getInnerColor());
+	    this.setSelected(clone.isSelected());
 
-	    return clone;
+	    return this;
 	}
 	
 }

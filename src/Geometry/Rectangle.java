@@ -135,23 +135,22 @@ public class Rectangle extends Shape {
 		return 0;
 	}
 	
-	@Override
-	public Rectangle clone() {
-	    Rectangle clone = new Rectangle();
+	
+	public Rectangle clone(Rectangle clone) {
 	    
-	    clone.setPoint(new Point());
+	    this.setPoint(new Point());
 	    
-	    clone.getPoint().setX(this.getPoint().getX());
-	    clone.getPoint().setY(this.getPoint().getY());
-	    clone.getPoint().setColor(this.getPoint().getColor());
-	    clone.getPoint().setSelected(this.getPoint().isSelected());
+	    this.getPoint().setX(clone.getPoint().getX());
+	    this.getPoint().setY(clone.getPoint().getY());
+	    this.getPoint().setColor(clone.getPoint().getColor());
+	    this.getPoint().setSelected(clone.getPoint().isSelected());
 	    
-	    clone.setWidth(this.getWidth());
-	    clone.setHeight(this.getHeight());
-	    clone.setColor(this.getColor());
-	    clone.setInnerColor(this.getInnerColor());
-	    clone.setSelected(this.isSelected());
+	    this.setWidth(clone.getWidth());
+	    this.setHeight(clone.getHeight());
+	    this.setColor(clone.getColor());
+	    this.setInnerColor(clone.getInnerColor());
+	    this.setSelected(clone.isSelected());
 	    
-	    return clone;
+	    return this;
 	}
 }

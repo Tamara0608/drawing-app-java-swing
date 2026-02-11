@@ -89,14 +89,13 @@ public class Point extends Shape {
 		this.y = y;
 	}
 	
-	@Override
-	public Point clone() {
-	    Point clone = new Point();
-	    clone.setX(this.getX());
-	    clone.setY(this.getY());
-	    clone.setColor(this.getColor());
-	    clone.setSelected(this.isSelected());
-	    return clone;
+	public Point clone(Point clone) {
+	    
+	    this.setX(clone.getX());
+	    this.setY(clone.getY());
+	    this.setColor(clone.getColor());
+	    this.setSelected(clone.isSelected());
+	    return this;
 	}
 
 	@Override
@@ -114,4 +113,6 @@ public class Point extends Shape {
 		}
 		return 0;
 	}
+
+	
 }

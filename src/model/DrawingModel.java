@@ -6,70 +6,82 @@ import java.util.List;
 import Geometry.Shape;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+
 public class DrawingModel {
 
-    private final List<Shape> shapes = new ArrayList<>();
-    private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
+	private final List<Shape> shapes = new ArrayList<>();
+	private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
 
-    public void addPropertyChangeListener(PropertyChangeListener l) {
-        pcs.addPropertyChangeListener(l);
-    }
+	public void addPropertyChangeListener(PropertyChangeListener l) {
+		pcs.addPropertyChangeListener(l);
+	}
 
-    public void removePropertyChangeListener(PropertyChangeListener l) {
-        pcs.removePropertyChangeListener(l);
-    }
-    public void add(Shape s) {
-        shapes.add(s);
-    }
+	public void removePropertyChangeListener(PropertyChangeListener l) {
+		pcs.removePropertyChangeListener(l);
+	}
 
-    public void remove(Shape s) {
-        shapes.remove(s);
-        
-    }
-    
-    public Shape get(int index) {
-        return shapes.get(index);
-    }
+	public void add(Shape s) {
+		shapes.add(s);
+	}
 
-    public int size() {
-        return shapes.size();
-    }
-    public List<Shape> getShapes() {
-        return shapes;
-    }
-    
-    public void notifyObservers() {
-    	
-    	pcs.firePropertyChange("selectionCount", null, getSelectedCount());
-    }
+	public void remove(Shape s) {
+		shapes.remove(s);
 
-    public Shape getSingleSelected() {
-        Shape selected = null;
-        
-        for (int i = 0; i < shapes.size(); i++) {
-            Shape s = shapes.get(i);
-            if (s.isSelected()) {
-                if (selected != null) {
-                    return null; 
-                }
-                selected = s;
-            }
-        }
-        return selected;
-    }
-    
-    public int indexOf(Shape s) {
-        return shapes.indexOf(s);
-    }
-    
-    public int getSelectedCount() {
-        int count = 0;
-        for (int i = 0; i < shapes.size(); i++) {
-            Shape s = shapes.get(i);
-            if (s.isSelected()) {
-                count++;
-            }
-        }
-        return count;
-    }
+	}
+
+	public Shape get(int index) {
+		return shapes.get(index);
+	}
+
+	public int size() {
+		return shapes.size();
+	}
+
+	public List<Shape> getShapes() {
+		return shapes;
+	}
+
+	public void notifyObservers() {
+
+		pcs.firePropertyChange("selectionCount", null, getSelectedCount());
+	}
+
+	public Shape getSingleSelected() {
+		Shape selected = null;
+
+		for (int i = 0; i < shapes.size(); i++) {
+			Shape s = shapes.get(i);
+			if (s.isSelected()) {
+				if (selected != null) {
+					return null;
+				}
+				selected = s;
+			}
+		}
+		return selected;
+	}
+
+	public int indexOf(Shape s) {
+		return shapes.indexOf(s);
+	}
+
+	public int getSelectedCount() {
+		int count = 0;
+		for (int i = 0; i < shapes.size(); i++) {
+			Shape s = shapes.get(i);
+			if (s.isSelected()) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	public void clear() {
+		shapes.clear();
+	}
+
+	public void addAll(java.util.List<Shape> newShapes) {
+		shapes.addAll(newShapes);
+	}
+
 }

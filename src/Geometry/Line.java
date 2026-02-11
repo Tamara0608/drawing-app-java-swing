@@ -106,23 +106,21 @@ public class Line extends Shape {
 		return 0;
 	}
 	
-	@Override
-	public Line clone() {
-		Line copy = new Line();
+	public Line clone(Line clone) {
 
-		copy.getStartPoint().setX(this.getStartPoint().getX());
-		copy.getStartPoint().setY(this.getStartPoint().getY());
-		copy.getStartPoint().setColor(this.getStartPoint().getColor());
-		copy.getStartPoint().setSelected(this.getStartPoint().isSelected());
+		this.getStartPoint().setX(clone.getStartPoint().getX());
+		this.getStartPoint().setY(clone.getStartPoint().getY());
+		this.getStartPoint().setColor(clone.getStartPoint().getColor());
+		this.getStartPoint().setSelected(clone.getStartPoint().isSelected());
 
-		copy.getEndPoint().setX(this.getEndPoint().getX());
-		copy.getEndPoint().setY(this.getEndPoint().getY());
-		copy.getEndPoint().setColor(this.getEndPoint().getColor());
-		copy.getEndPoint().setSelected(this.getEndPoint().isSelected());
+		this.getEndPoint().setX(clone.getEndPoint().getX());
+		this.getEndPoint().setY(clone.getEndPoint().getY());
+		this.getEndPoint().setColor(clone.getEndPoint().getColor());
+		this.getEndPoint().setSelected(clone.getEndPoint().isSelected());
 
-		copy.setColor(this.getColor());
-		copy.setSelected(this.isSelected());
+		this.setColor(clone.getColor());
+		this.setSelected(clone.isSelected());
 
-		return copy;
+		return this;
 	}
 }

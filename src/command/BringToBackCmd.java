@@ -8,6 +8,7 @@ public class BringToBackCmd implements Command{
 	private DrawingModel model;
     private Shape shape;
     private int oldIndex;
+    int newIndex;
 
     public BringToBackCmd(DrawingModel model, Shape shape) {
         this.model = model;
@@ -20,6 +21,8 @@ public class BringToBackCmd implements Command{
         if (oldIndex > 0) {
             model.getShapes().remove(shape);
             model.getShapes().add(0, shape); 
+            newIndex = model.getShapes().indexOf(shape);
+
         }
     }
 
@@ -32,6 +35,14 @@ public class BringToBackCmd implements Command{
     }
     @Override
     public String toString() {
-        return "Brought to back (bottom): " + shape.toString();
+        return "OP:BRING_TO_BACK" +
+               " | TYPE:" + LogFmt.kind(shape) +
+               " | ID:" + LogFmt.id(shape) +
+               " | DATA:" + LogFmt.data(shape) +
+               " | FROM_INDEX:" + oldIndex +
+               " | TO_INDEX:" + newIndex +
+               " | DRAW:" + LogFmt.draw(shape);
     }
+
+
 }

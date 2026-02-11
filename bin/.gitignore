@@ -1,3 +1,9 @@
-/controller/
-/view/
 /Geometry/
+/app/
+/command/
+/controller/
+/gui/
+/introduction/
+/model/
+/strategy/
+/view/

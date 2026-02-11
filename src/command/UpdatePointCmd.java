@@ -3,36 +3,32 @@ package command;
 import Geometry.Point;
 
 public class UpdatePointCmd implements Command {
-    private Point oldState;  
-    private Point newState;   
-    private Point tempState;  
+	private Point oldState;
+	private Point newState;
+	private Point tempState = new Point();
 
-    public UpdatePointCmd(Point oldState, Point newState) {
-        this.oldState = oldState;
-        this.newState = newState;
-    }
+	public UpdatePointCmd(Point oldState, Point newState) {
+		this.oldState = oldState;
+		this.newState = newState;
+	}
 
-    @Override
-    public void execute() {
-    	
-    	tempState = oldState.clone();
+	@Override
+	public void execute() {
 
-        // 2. Menjamo staru tačku vrednostima iz nove
-        oldState.setX(newState.getX());
-        oldState.setY(newState.getY());
-        oldState.setColor(newState.getColor());
-    }
+		tempState.clone(oldState);
+		oldState.clone(newState);
 
-    @Override
-    public void unexecute() {
-        // Vraćamo vrednosti iz tempState-a
-        oldState.setX(tempState.getX());
-        oldState.setY(tempState.getY());
-        oldState.setColor(tempState.getColor());
-    }
-    
-    @Override
-    public String toString() {
-        return "Updated Point: " + tempState.toString() + " -> " + newState.toString();
-    }
+	}
+
+	@Override
+	public void unexecute() {
+
+		oldState.clone(tempState);
+	}
+
+	@Override
+	public String toString() {
+		return "OP:UPDATE" + " | TYPE:POINT" + " | ID:" + LogFmt.id(tempState) + " | OLD_DATA:" + LogFmt.data(tempState)
+				+ " | NEW_DATA:" + LogFmt.data(newState) + " | DRAW:" + LogFmt.draw(newState);
+	}
 }

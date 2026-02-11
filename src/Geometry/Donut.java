@@ -134,22 +134,20 @@ public class Donut extends Circle {
 		}
 		return 0;
 	}
-	
-	@Override
-	public Donut clone() {
-	    Donut clone = new Donut();
+
+	public Donut clone(Donut clone) {
 	    
-	    clone.getCenter().setX(this.getCenter().getX());
-	    clone.getCenter().setY(this.getCenter().getY());
-	    clone.getCenter().setColor(this.getCenter().getColor());
-	    clone.getCenter().setSelected(this.getCenter().isSelected());
+	    this.getCenter().setX(clone.getCenter().getX());
+	    this.getCenter().setY(clone.getCenter().getY());
+	    this.getCenter().setColor(clone.getCenter().getColor());
+	    this.getCenter().setSelected(clone.getCenter().isSelected());
 	    
-	    clone.setRadius(this.getRadius());      // Spoljašnji r
-	    clone.setInnerRadius(this.getInnerRadius()); // Unutrašnji r
-	    clone.setColor(this.getColor());
-	    clone.setInnerColor(this.getInnerColor());
-	    clone.setSelected(this.isSelected());
+	    this.setRadius(clone.getRadius());      // Spoljašnji r
+	    this.setInnerRadius(clone.getInnerRadius()); // Unutrašnji r
+	    this.setColor(clone.getColor());
+	    this.setInnerColor(clone.getInnerColor());
+	    this.setSelected(clone.isSelected());
 	    
-	    return clone;
+	    return this;
 	}
 }

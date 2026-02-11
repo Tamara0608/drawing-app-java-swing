@@ -12,6 +12,8 @@ public abstract class Shape implements Moveable, Comparable, Serializable  {
 	protected Color innerColor;
 
 	public Shape() {
+		 this.color = Color.BLACK;
+		    this.innerColor = Color.WHITE;
 	}
 	public Shape(boolean selected) {
 		this.selected = selected;
@@ -45,6 +47,5 @@ public abstract class Shape implements Moveable, Comparable, Serializable  {
 		// TODO Auto-generated method stub
 		
 	}
-	public abstract Shape clone();
 	
 }
